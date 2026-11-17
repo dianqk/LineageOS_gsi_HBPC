@@ -1,4 +1,4 @@
-From 643479f6fd9939594c5ca1857ddc539dc2a90bc7 Mon Sep 17 00:00:00 2001
+From 6a8b0d63ab47315f16a626b07975d7709e72a25f Mon Sep 17 00:00:00 2001
 From: dianqk <dianqk@dianqk.net>
 Date: Thu, 22 Oct 2026 09:36:01 +0800
 Subject: [PATCH] shared: E-Ink picture sleep screen on the dozing keyguard
@@ -35,12 +35,15 @@ Sleep screen modes: the page has translationZ 1000 (also in its constraint set) 
 Doze on sleep (folded from device/frameworks_base/0003-eink-doze-on-sleep): with AOD and every ambient display feature off the dream manager has no doze component, so the display turned off 20-110 ms after sleep, before the panel finished the sleep page. config_einkDozeOnSleep (default false; set by the product overlay) makes DreamManagerService.getDozeComponent() return the configured doze component also when AmbientDisplayConfiguration.enabled() is false; the double-touch pulse keeps the stock rule. persist.debug.hibreak.sleep_screen_wait=false turns it off (read on every sleep). Logs "doze on sleep: component=..." (EinkSleepScreen) when the component is used only because of this.
 
 Removed the never-overlaid config_einkSleepScreenShowClock branch (the page is always opaque white) and the empty Snapshot.close().
+
+Gate page visibility on sleep wakefulness: once waking starts, a delayed or replayed DOZING transition must not keep the sleep page above the interactive keyguard. A doze-only clock refresh leaves wakefulness unchanged.
 ---
  .../res/values/config_eink_doze_on_sleep.xml  |   7 +
  core/res/res/values/symbols.xml               |   1 +
  .../systemui/doze/DozeMachineTest.java        |   5 +-
  .../systemui/doze/DozeScreenStateTest.java    |   5 +-
  .../DefaultKeyguardBlueprintTest.kt           |   3 +
+ .../sections/EinkSleepScreenSectionTest.kt    |  89 +++
  .../res/drawable/hibreak_eink_sleep_logo.xml  |  19 +
  .../hibreak_eink_sleep_screen.xml             |   4 +
  .../res/values/hibreak_eink_sleep_screen.xml  |  16 +
@@ -54,14 +57,15 @@ Removed the never-overlaid config_einkSleepScreenShowClock branch (the page is a
  .../ui/binder/LightRevealScrimViewBinder.kt   |   7 +
  .../blueprints/DefaultKeyguardBlueprint.kt    |   3 +
  .../blueprints/SplitShadeKeyguardBlueprint.kt |   3 +
- .../layout/sections/EinkSleepScreenSection.kt | 653 ++++++++++++++++++
+ .../layout/sections/EinkSleepScreenSection.kt | 659 ++++++++++++++++++
  .../NotificationIconContainerViewBinder.kt    |  11 +-
  .../statusbar/phone/DozeParameters.java       |  13 +-
  .../statusbar/phone/ScrimController.java      |  22 +-
  .../KeyguardBlueprintRepositoryKosmos.kt      |   2 +
  .../server/dreams/DreamManagerService.java    |  32 +-
- 24 files changed, 1263 insertions(+), 17 deletions(-)
+ 25 files changed, 1358 insertions(+), 17 deletions(-)
  create mode 100644 core/res/res/values/config_eink_doze_on_sleep.xml
+ create mode 100644 packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSectionTest.kt
  create mode 100644 packages/SystemUI/res/drawable/hibreak_eink_sleep_logo.xml
  create mode 100644 packages/SystemUI/res/values-zh-rCN/hibreak_eink_sleep_screen.xml
  create mode 100644 packages/SystemUI/res/values/hibreak_eink_sleep_screen.xml
@@ -166,6 +170,101 @@ index 63770803f..ddb68b08d 100644
              )
      }
  
+diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSectionTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSectionTest.kt
+new file mode 100644
+index 000000000..bdcaf3fda
+--- /dev/null
++++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSectionTest.kt
+@@ -0,0 +1,89 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.systemui.keyguard.ui.view.layout.sections
++
++import com.android.systemui.keyguard.shared.model.KeyguardState
++import com.android.systemui.keyguard.shared.model.TransitionState
++import com.android.systemui.keyguard.shared.model.TransitionStep
++import kotlinx.coroutines.ExperimentalCoroutinesApi
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.SharingStarted
++import kotlinx.coroutines.flow.stateIn
++import kotlinx.coroutines.test.TestScope
++import kotlinx.coroutines.test.runCurrent
++import kotlinx.coroutines.test.runTest
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertTrue
++import org.junit.Test
++
++@OptIn(ExperimentalCoroutinesApi::class)
++class EinkSleepScreenSectionTest {
++    private val asleep = MutableStateFlow(false)
++    private val step = MutableStateFlow(started(KeyguardState.LOCKSCREEN))
++
++    private fun started(to: KeyguardState) =
++        TransitionStep(to = to, transitionState = TransitionState.STARTED)
++
++    private fun TestScope.observe(alwaysOn: Boolean = false) =
++        einkSleepScreenVisibility(asleep, step) { alwaysOn }
++            .stateIn(backgroundScope, SharingStarted.Eagerly, false)
++
++    @Test
++    fun wakeHidesPageWithoutWaitingForTransitionOutOfDozing() = runTest {
++        val shown = observe()
++        asleep.value = true // Going to sleep, before a DOZING step.
++        runCurrent()
++        assertTrue(shown.value)
++        step.value = started(KeyguardState.DOZING)
++        runCurrent()
++        assertTrue(shown.value)
++
++        asleep.value = false // PowerInteractor at STARTING_TO_WAKE; no keyguard step yet.
++        runCurrent()
++        assertFalse(shown.value)
++    }
++
++    @Test
++    fun interruptedSleepDoesNotShowPageOnLateDozingStep() = runTest {
++        val shown = observe()
++        asleep.value = true
++        runCurrent()
++        assertTrue(shown.value)
++        asleep.value = false
++        runCurrent()
++        assertFalse(shown.value)
++        step.value = started(KeyguardState.DOZING)
++        runCurrent()
++        assertFalse(shown.value)
++
++        asleep.value = true // A new sleep can still show the page.
++        runCurrent()
++        assertTrue(shown.value)
++    }
++
++    @Test
++    fun alwaysOnSleepLeavesAodAlone() = runTest {
++        val shown = observe(alwaysOn = true)
++        asleep.value = true
++        step.value = started(KeyguardState.AOD)
++        runCurrent()
++        assertFalse(shown.value)
++        step.value = started(KeyguardState.DOZING)
++        runCurrent()
++        assertTrue(shown.value)
++    }
++}
 diff --git a/packages/SystemUI/res/drawable/hibreak_eink_sleep_logo.xml b/packages/SystemUI/res/drawable/hibreak_eink_sleep_logo.xml
 new file mode 100644
 index 000000000..af625cc1b
@@ -985,10 +1084,10 @@ index ec7c15380..fe28e1428 100644
  
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSection.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSection.kt
 new file mode 100644
-index 000000000..dfcdc353d
+index 000000000..4640a113b
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSection.kt
-@@ -0,0 +1,653 @@
+@@ -0,0 +1,659 @@
 +/*
 + * Copyright (C) 2026 The Android Open Source Project
 + *
@@ -1034,6 +1133,7 @@ index 000000000..dfcdc353d
 +import android.widget.LinearLayout
 +import android.widget.TextView
 +import android.window.ScreenCaptureInternal
++import androidx.annotation.VisibleForTesting
 +import androidx.constraintlayout.widget.ConstraintLayout
 +import androidx.constraintlayout.widget.ConstraintSet
 +import androidx.lifecycle.Lifecycle
@@ -1045,6 +1145,7 @@ index 000000000..dfcdc353d
 +import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionInteractor
 +import com.android.systemui.keyguard.shared.model.KeyguardSection
 +import com.android.systemui.keyguard.shared.model.KeyguardState
++import com.android.systemui.keyguard.shared.model.TransitionStep
 +import com.android.systemui.lifecycle.repeatWhenAttached
 +import com.android.systemui.power.domain.interactor.PowerInteractor
 +import com.android.systemui.res.R
@@ -1058,9 +1159,21 @@ index 000000000..dfcdc353d
 +import java.util.concurrent.atomic.AtomicReference
 +import javax.inject.Inject
 +import kotlinx.coroutines.DisposableHandle
++import kotlinx.coroutines.flow.Flow
 +import kotlinx.coroutines.flow.combine
 +import kotlinx.coroutines.flow.distinctUntilChanged
-+import kotlinx.coroutines.flow.map
++
++@VisibleForTesting
++fun einkSleepScreenVisibility(
++    isAsleep: Flow<Boolean>,
++    lastStartedStep: Flow<TransitionStep>,
++    alwaysOn: () -> Boolean,
++): Flow<Boolean> =
++    combine(isAsleep, lastStartedStep) { asleep, step ->
++        // The last STARTED step can still target DOZING after a power-button wake.
++        // A clock refresh, in contrast, powers the display without changing wakefulness.
++        asleep && (step.to == KeyguardState.DOZING || !alwaysOn())
++    }.distinctUntilChanged()
 +
 +/**
 + * E-Ink sleep screen: from the start of going to sleep (AOD off) and while the keyguard is
@@ -1188,19 +1301,11 @@ index 000000000..dfcdc353d
 +            view.repeatWhenAttached {
 +                repeatOnLifecycle(Lifecycle.State.CREATED) {
 +                    launch("$TAG#dozing") {
-+                        // Show when going to sleep starts (AOD off) or the transition into DOZING
-+                        // starts, whichever comes first; hide when waking starts and the keyguard
-+                        // leaves DOZING.
-+                        combine(
-+                                keyguardTransitionInteractor.startedKeyguardTransitionStep.map {
-+                                    it.to == KeyguardState.DOZING
-+                                },
-+                                powerInteractor.isAsleep,
-+                            ) { dozing, asleep ->
-+                                dozing || (asleep && !dozeParameters.alwaysOn)
-+                            }
-+                            .distinctUntilChanged()
-+                            .collect { setShown(it) }
++                        einkSleepScreenVisibility(
++                            powerInteractor.isAsleep,
++                            keyguardTransitionInteractor.startedKeyguardTransitionStep,
++                            dozeParameters::getAlwaysOn,
++                        ).collect(::setShown)
 +                    }
 +                }
 +            }

@@ -36,10 +36,11 @@ weather, status, shortcuts and views added or rebuilt later), so nothing of the 
 keyguard shows through. Only in picture mode are the AOD notification icons raised above
 the page. In lock screen mode the captured lock screen already contains the notifications.
 
-The page appears as soon as the device starts going to sleep (or when the keyguard
-starts the transition into the dozing state, whichever is first) and is removed as soon
-as the device starts waking. The display turns off only after the page is on the panel.
-Wake, unlock, fingerprint and the PIN screen are unchanged. Animations stay off.
+With AOD off, the page appears as soon as the device starts going to sleep. A short
+press of the power button to wake a locked phone removes the page without waiting for
+the keyguard to leave DOZING. Briefly powering the display for a sleeping clock update
+is not a user wake: the clock page stays visible. The screen-off wait and the normal
+lock screen, fingerprint and PIN authentication paths are unchanged.
 
 ### Clock
 
@@ -170,6 +171,11 @@ adb logcat -s EinkSleepScreen
 # settled, releasing screen off +450 ms
 # hidden                                                            (on wake)
 ```
+
+To check wake without fingerprint authentication, let the picture page settle, then
+short-press the power button with an unenrolled finger. The normal lock screen should
+replace the picture on that press; tapping the lock icon should open the usual PIN
+screen on a PIN-secured phone. Also try waking before the sleep page has settled.
 
 Mode-specific lines:
 
