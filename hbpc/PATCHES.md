@@ -97,11 +97,8 @@ retaining capture, recording, focus, QR, permissions and native geometry.
 See [DocumentsUI paper/ink presentation](DOCUMENTSUI.md) for app-local white/black
 surfaces, whole-pixel outlines and static presentation while retaining file actions.
 
-See [WWAN service reconnect refresh](NRM-RECONNECT.md) for the separate one-shot,
+See [WWAN service reconnect refresh](NRM-RECONNECT.md) for the optional one-shot,
 device-gated native registration query after reconnection. No radio reset or poll loop.
-
-See [out-of-service radio recovery](OOS-RECOVERY.md) for the device-gated, backed-off
-radio power cycle of a SIM that stays unregistered while its home network is visible.
 
 ## Functional index
 

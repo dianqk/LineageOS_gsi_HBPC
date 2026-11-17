@@ -412,29 +412,24 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
     telephony_code = dex(telephony_jar)
     for marker in [b'Lcom/android/internal/telephony/data/HiBreakMtkDataRetry;',
                    b'Lcom/android/internal/telephony/data/HiBreakMtkDataSettingsSync;',
-                   b'persist.radio.hibreak_mtk_retry', b'persist.radio.hibreak_md_data_sync']:
+                   b'persist.radio.hibreak_mtk_retry', b'persist.radio.hibreak_md_data_sync',
+                   b'Lcom/android/internal/telephony/HiBreakOosRadioRecovery;',
+                   b'persist.radio.hibreak_oos_recovery', b'HBPC_OOS_RECOVERY',
+                   b'ril.hibreak.oos_recovery.']:
         if marker in telephony_code:
-            raise RuntimeError('retired MTK data retry/sync code still packaged: ' + repr(marker))
+            raise RuntimeError('retired HiBreak telephony code still packaged: ' + repr(marker))
+    print('PASS: retired MTK data retry/sync and timed out-of-service radio recovery absent')
+    # The NRM refresh and NR-off-on-Wi-Fi switches use the existing persist.radio label.
+    if not re.search(rb'^persist\.radio\s+u:object_r:radio_prop:s0(?:\s|$)',
+                     debug_contexts, re.M):
+        raise RuntimeError('telephony kill switches lack the existing radio property label')
     for marker in [b'persist.radio.hibreak_nrm_refresh', b'HBPC_NRM_RECONNECT refresh',
                    b'HBPC_NRM_RECONNECT skip=stale_or_disabled', b'ro.product.vendor.manufacturer',
                    b'ro.product.vendor.model', b'ro.board.platform']:
         if marker not in telephony_code:
             raise RuntimeError('packaged NRM reconnect refresh missing: ' + repr(marker))
     print('PASS: packaged one-shot HiBreak WWAN reconnect refresh and rollback marker')
-    for marker in [b'Lcom/android/internal/telephony/HiBreakOosRadioRecovery;',
-                   b'persist.radio.hibreak_oos_recovery', b'HBPC_OOS_RECOVERY',
-                   b'ril.hibreak.oos_recovery.', b'noteNetworkScan']:
-        if marker not in telephony_code:
-            raise RuntimeError('packaged out-of-service radio recovery missing: ' + repr(marker))
-    # The kill switches (persist.radio.*) and the status property (ril.*) need the
-    # existing radio_prop labels the phone process may read and set.
-    if not re.search(rb'^persist\.radio\s+u:object_r:radio_prop:s0(?:\s|$)',
-                     debug_contexts, re.M):
-        raise RuntimeError('telephony kill switches lack the existing radio property label')
-    if not re.search(rb'^ril\.\s+u:object_r:radio_prop:s0(?:\s|$)', debug_contexts, re.M):
-        raise RuntimeError('out-of-service recovery status property lacks the radio property label')
-    print('PASS: packaged out-of-service radio recovery, status and rollback properties')
-    # nr-off-on-wifi: runtime NR mask while Wi-Fi is the default network (kill switch above label).
+    # nr-off-on-wifi: runtime NR mask while Wi-Fi is the default network.
     for marker in [b'Lcom/android/internal/telephony/HiBreakNrOffOnWifi;',
                    b'persist.radio.hibreak_nr_off_on_wifi', b'HBPC_NR_WIFI',
                    b'setHiBreakNrBlockedOnWifi']:

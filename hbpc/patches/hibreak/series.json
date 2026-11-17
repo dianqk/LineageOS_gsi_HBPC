@@ -276,12 +276,6 @@
     "category": "device"
   },
   {
-    "project": "frameworks/opt/telephony",
-    "patch": "patches/hibreak/device/frameworks_opt_telephony/0004-recover-out-of-service-radio.patch",
-    "category": "device",
-    "feature": "wwan-oos-radio-recovery"
-  },
-  {
     "project": "device/phh/treble",
     "patch": "patches/hibreak/defaults/device_phh_treble/0008-quiet-eink-ui-resources.patch",
     "category": "defaults",
