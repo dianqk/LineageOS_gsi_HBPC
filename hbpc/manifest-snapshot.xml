@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Full source pin set for the HiBreak Pro Color LineageOS 23.2 GSI.
-     LineageOS manifest (LineageOS/android lineage-23.2) commit 9776e518de506f610218c4caa6c1fddff46873af, synced 2026-10-31.
+     LineageOS manifest (LineageOS/android lineage-23.2) commit 84e40f4b7f32360505019b1fc468392766e5003c, synced 2026-11-21.
      Every project is pinned to the exact base commit used by the build; the
      HiBreak and upstream LineageOS_gsi patches are applied on top by
      hbpc/build-hibreak.py. Use this file instead of hbpc/manifest.xml in
@@ -9,7 +9,7 @@
   <remote name="git-hub" fetch="https://github.com/" />
   <remote name="git-lab" fetch="https://gitlab.com/" />
   <project path="packages/apps/QcRilAm" name="AndyCGYan/android_packages_apps_QcRilAm" remote="git-hub" revision="dc599b67cc1e7e9a62ca15eef605e3b2546d0d42" clone-depth="1" />
-  <extend-project name="LineageOS/android" path="android" revision="9776e518de506f610218c4caa6c1fddff46873af" />
+  <extend-project name="LineageOS/android" path="android" revision="84e40f4b7f32360505019b1fc468392766e5003c" />
   <extend-project name="LineageOS/android_art" path="art" revision="18ea424e10269b368fbac5cd3ea15458cb3e6ec3" />
   <extend-project name="LineageOS/android_bionic" path="bionic" revision="ff9fe01e7e1e81febaf32b15fa561aec480a112c" />
   <extend-project name="LineageOS/android_bootable_deprecated-ota" path="bootable/deprecated-ota" revision="4b3b72782cd4bdb28a5b6a087bac441967320487" />
@@ -17,7 +17,7 @@
   <extend-project name="LineageOS/android_build" path="build/make" revision="e5aaa62172df0f321e68133fa30f42316376bfe8" />
   <extend-project name="LineageOS/android_build_release" path="build/release" revision="d76088e515490325b6edd276ef167449fd71805a" />
   <extend-project name="LineageOS/android_build_soong" path="build/soong" revision="9aa045a2aef10b8089e32e847fed26d9aa3d61be" />
-  <extend-project name="LineageOS/android_development" path="development" revision="61d67ac88ed6428b3654f35b97ffb4f00f16e432" />
+  <extend-project name="LineageOS/android_development" path="development" revision="58775c6a9ef14fb257fb353344401cfee6ed2a52" />
   <extend-project name="LineageOS/android_device_generic_car" path="device/generic/car" revision="1d1e612854393faa30b6de422716060feb897b37" />
   <extend-project name="LineageOS/android_device_generic_common" path="device/generic/common" revision="5c7f5fdd8fb02bc5853c145eeaa8a91668dae36b" />
   <extend-project name="LineageOS/android_device_generic_goldfish" path="device/generic/goldfish" revision="7b227068cbf159c07096bd1c5ec5c479c9a430a2" />
@@ -26,7 +26,7 @@
   <extend-project name="LineageOS/android_device_google_contexthub" path="device/google/contexthub" revision="9d3e6b16c35f0292746af195e3a9e38dd60ba465" />
   <extend-project name="LineageOS/android_device_lineage_atv" path="device/lineage/atv" revision="32c40894271f41483075e9e1215c2734c3dc9abe" />
   <extend-project name="LineageOS/android_device_lineage_car" path="device/lineage/car" revision="0f3b40241c5ceff1be0d19dd41bffca028e7c75c" />
-  <extend-project name="LineageOS/android_device_lineage_sepolicy" path="device/lineage/sepolicy" revision="0a9e75292f0ed1a83c31a311b1b32367a9faff75" />
+  <extend-project name="LineageOS/android_device_lineage_sepolicy" path="device/lineage/sepolicy" revision="96a7247e48d7e2e7127c2f090665e856de63247c" />
   <extend-project name="LineageOS/android_device_qcom_sepolicy" path="device/qcom/sepolicy" revision="d903f8e1e0c47ef5a9df528ee98203cac6de6b43" />
   <extend-project name="LineageOS/android_device_qcom_sepolicy" path="device/qcom/sepolicy-legacy-um" revision="8204f3a2895517f82bcc76e69996e51d4ea820fc" />
   <extend-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/legacy-um" revision="dcd944abb129a02db411eea0b55b5f1d961eed37" />
@@ -34,15 +34,16 @@
   <extend-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/sm8550" revision="db3029437f1333528801d2ba815257287fa264aa" />
   <extend-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/sm8650" revision="69cbb9a12a24a61bbf100adc8dc78cd0650184a6" />
   <extend-project name="LineageOS/android_device_qcom_sepolicy_vndr" path="device/qcom/sepolicy_vndr/sm8750" revision="490d47fb8438a2ecd99c1338472f80561572c362" />
+  <extend-project name="LineageOS/android_external_aac" path="external/aac" revision="844f78d905d7065b23634543d5bc1701fdd12c3e" />
   <extend-project name="LineageOS/android_external_ant-wireless_hidl" path="external/ant-wireless/hidl" revision="ce589dc08e4215b063bfac73eb7b9b52cf46d944" />
   <extend-project name="LineageOS/android_external_arm-trusted-firmware" path="external/arm-trusted-firmware" revision="be0bf1ae1e740150dffd13543e39a3a3501f65bd" />
-  <extend-project name="LineageOS/android_external_avb" path="external/avb" revision="91f1bfc948d35265c3b1e5e97bf1c410e65d18fa" />
+  <extend-project name="LineageOS/android_external_avb" path="external/avb" revision="1119a81aa94fc4f6d9fc22ec19cb58808f9a63f2" />
   <extend-project name="LineageOS/android_external_bash" path="external/bash" revision="1094f161361ad75af92c968da680f2f5b3cf752b" />
-  <extend-project name="LineageOS/android_external_chromium-webview_patches" path="external/chromium-webview/patches" revision="ef69054c74f7d8306446969136c806738169f1e1" />
-  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_arm" path="external/chromium-webview/prebuilt/arm" revision="472d0ac3cf8e78982807bedd20279a537d6cdf68" />
-  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_arm64" path="external/chromium-webview/prebuilt/arm64" revision="5de662a4d42b57a2efe4114e499d38fa3ce41f9d" />
-  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_x86" path="external/chromium-webview/prebuilt/x86" revision="63a11af88b3c3ef7daa95f5d059740b354df9f2b" />
-  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_x86_64" path="external/chromium-webview/prebuilt/x86_64" revision="a71893ba05acc77405e46262d458b47ab2b11e54" />
+  <extend-project name="LineageOS/android_external_chromium-webview_patches" path="external/chromium-webview/patches" revision="544b12e3d42a02b4337f31819f6ba917187dcccf" />
+  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_arm" path="external/chromium-webview/prebuilt/arm" revision="1c11dffe87310d3c81e2ad93b9f0a7e8c09adfc0" />
+  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_arm64" path="external/chromium-webview/prebuilt/arm64" revision="c6efd194700ea7038bc27c19b5e5e3e7aa4aaaea" />
+  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_x86" path="external/chromium-webview/prebuilt/x86" revision="35395eb69570634874458468a0824bae3d133491" />
+  <extend-project name="LineageOS/android_external_chromium-webview_prebuilt_x86_64" path="external/chromium-webview/prebuilt/x86_64" revision="a63f54a4d9b2130a6e6a601a71c32b4410f7c095" />
   <extend-project name="LineageOS/android_external_conscrypt" path="external/conscrypt" revision="2c38e10c94da3ec4609b98ef40d6eb7186e9e628" />
   <extend-project name="LineageOS/android_external_dng_sdk" path="external/dng_sdk" revision="e88455366b3174d7693326876e61ae54a74f102c" />
   <extend-project name="LineageOS/android_external_dtc" path="external/dtc" revision="88db315474e5ca22d049893e17e194bd154dfcc4" />
@@ -51,14 +52,15 @@
   <extend-project name="LineageOS/android_external_freetype" path="external/freetype" revision="13ba4e1ee9325528817f0cf2497caa54a6480473" />
   <extend-project name="LineageOS/android_external_google-fonts_google-sans-flex" path="external/google-fonts/google-sans-flex" revision="d4acee8466031f21beac05367a390e2c080ac7aa" />
   <extend-project name="LineageOS/android_external_gptfdisk" path="external/gptfdisk" revision="13300c4887eeaea2808d52821b9b715ae32b78cc" />
+  <extend-project name="LineageOS/android_external_hplip" path="external/hplip" revision="3f5bdc468378190ce8b934f0348c490b4c04607c" />
   <extend-project name="LineageOS/android_external_htop" path="external/htop" revision="ff411eb6f0b716294440dbb5b24a090a1ad67af9" />
   <extend-project name="LineageOS/android_external_json-c" path="external/json-c" revision="47c830a245c7592c1836b3c9fe50915c089d4191" />
   <extend-project name="LineageOS/android_external_libcupsfilters" path="external/libcupsfilters" revision="66c3415658bcdb6a9198dc5a0209bebd5658f4e1" />
   <extend-project name="LineageOS/android_external_libhevc" path="external/libhevc" revision="59b512c8ac2a6952d4a0dbe3b443d06a31c30657" />
   <extend-project name="LineageOS/android_external_libjxl" path="external/libjxl" revision="279e798497192d155c508593c3f791b78b703521" />
   <extend-project name="LineageOS/android_external_libncurses" path="external/libncurses" revision="cf8d1a3f3b0ab6f9385c3361e1aada7ecc635ad6" />
-  <extend-project name="LineageOS/android_external_libopenapv" path="external/libopenapv" revision="e482aa7d43dc2d791a39d6341d8d8e1b8269ec81" />
-  <extend-project name="LineageOS/android_external_libpng" path="external/libpng" revision="8b733f94d72804ccf36f1a415df719b458b595f7" />
+  <extend-project name="LineageOS/android_external_libopenapv" path="external/libopenapv" revision="90fa30a39f96ad732ec7f2408386d3e1d11e7a83" />
+  <extend-project name="LineageOS/android_external_libpng" path="external/libpng" revision="f9ec8d97f3f22cf4c39bec1b1930eb14bd9bf1a4" />
   <extend-project name="LineageOS/android_external_libppd" path="external/libppd" revision="eacf14a2775c49472d1d530e6bcf025b77f3432d" />
   <extend-project name="LineageOS/android_external_mksh" path="external/mksh" revision="e0d5d64d20432b1aff0e7267d954bf15374ca99f" />
   <extend-project name="LineageOS/android_external_nano" path="external/nano" revision="b83fc23d564c5377fc7c3322e5f75e81d8dad37e" />
@@ -69,28 +71,30 @@
   <extend-project name="LineageOS/android_external_sqlite" path="external/sqlite" revision="b205ee66df1b6f44d8d99745d18f65cd78fa37ee" />
   <extend-project name="LineageOS/android_external_tinyalsa" path="external/tinyalsa" revision="668606f51469a22c6c4cd6a7a6a0d74606b93ef9" />
   <extend-project name="LineageOS/android_external_tinycompress" path="external/tinycompress" revision="c66e2713430ed2eae282451d55251d0aa8e1b7ef" />
+  <extend-project name="LineageOS/android_external_tremolo" path="external/tremolo" revision="c25c886a2e1b8988ef7b56bca9da60081be5829d" />
   <extend-project name="LineageOS/android_external_unrar" path="external/unrar" revision="140cfb9e8fc984cab5060cd09983e6d33a2fae41" />
   <extend-project name="LineageOS/android_external_v4l2_codec2" path="external/v4l2_codec2" revision="16700e04214451441a1f7f5523b69848efb1f028" />
   <extend-project name="LineageOS/android_external_vim" path="external/vim" revision="f31199df8fca8148b61ae94bbfcb834021f5bdd9" />
-  <extend-project name="LineageOS/android_external_wpa_supplicant_8" path="external/wpa_supplicant_8" revision="16bcc5ac5f275c64c613772852cb879f608ff2a6" />
+  <extend-project name="LineageOS/android_external_wpa_supplicant_8" path="external/wpa_supplicant_8" revision="bf7826dac312fb055c19ca7e638ba2e908cd97f8" />
   <extend-project name="LineageOS/android_external_zstd" path="external/zstd" revision="b41f7c427a3f03a975ad382ea42e77e2787007c2" />
-  <extend-project name="LineageOS/android_frameworks_av" path="frameworks/av" revision="b6b36c1fdb3c6ffced822a054fbf035b544f0de2" />
-  <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="bc9fdde5b97583d3c14f091d01d10796e07646e9" />
+  <extend-project name="LineageOS/android_frameworks_av" path="frameworks/av" revision="eb0cf397d86cac4504055052733d7f8d46359e77" />
+  <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="1ef04f03546366e85f414b6ca5306305d18aa1ef" />
   <extend-project name="LineageOS/android_frameworks_libs_systemui" path="frameworks/libs/systemui" revision="f33cffb935cf4f1a0a27bb3178aa1cf4621efc70" />
-  <extend-project name="LineageOS/android_frameworks_native" path="frameworks/native" revision="9568531f9be7ae65f260699811f32ec4e461de6e" />
-  <extend-project name="LineageOS/android_frameworks_opt_telephony" path="frameworks/opt/telephony" revision="a6e94555e0d750e4557f5371811b776637ab7c50" />
-  <extend-project name="LineageOS/android_hardware_broadcom_libbt" path="hardware/broadcom/libbt" revision="8dac269cf2963d88a5e61d73f369764c8e21eb9c" />
+  <extend-project name="LineageOS/android_frameworks_native" path="frameworks/native" revision="26f530caefb3217766469d9731ee602c83f48e84" />
+  <extend-project name="LineageOS/android_frameworks_opt_telephony" path="frameworks/opt/telephony" revision="748862e98ab585c5d1c879a6edec26ac50c5fe46" />
+  <extend-project name="LineageOS/android_hardware_broadcom_libbt" path="hardware/broadcom/libbt" revision="07055459091e7a31c9fdbcb1568b7f302dd0530b" />
+  <extend-project name="LineageOS/android_hardware_broadcom_wlan" path="hardware/broadcom/wlan" revision="9d0b2df7c51f88ba5ed8a21925423e6b076e1a2e" />
   <extend-project name="LineageOS/android_hardware_google_camera" path="hardware/google/camera" revision="a116dcbcdcad511800f285a8a457f6290a73124f" />
   <extend-project name="LineageOS/android_hardware_google_pixel" path="hardware/google/pixel" revision="8d371222290203e232f2e2b88cb86eb9d23e98de" />
   <extend-project name="LineageOS/android_hardware_google_pixel-sepolicy" path="hardware/google/pixel-sepolicy" revision="744b41b185caa19234c6a621600a796f1cc654f7" />
-  <extend-project name="LineageOS/android_hardware_interfaces" path="hardware/interfaces" revision="13d687a84c834af855bfb314b853b8372a7aa6d9" />
+  <extend-project name="LineageOS/android_hardware_interfaces" path="hardware/interfaces" revision="82c9b52a80f1a7bd9cd6797d52d586334bfa6a0d" />
   <extend-project name="LineageOS/android_hardware_knowles_athletico_sound_trigger_hal" path="hardware/knowles/athletico/sound_trigger_hal" revision="16e4d7f6d3201905f103d36ff7195d9e21ce1671" />
   <extend-project name="LineageOS/android_hardware_libhardware" path="hardware/libhardware" revision="0c3e9e0fe76d30d32282c7e8fcdbddc393dc297b" />
   <extend-project name="LineageOS/android_hardware_lineage_compat" path="hardware/lineage/compat" revision="4d124113ee007e7508cbd10515bea5eb0cd433ab" />
   <extend-project name="LineageOS/android_hardware_lineage_interfaces" path="hardware/lineage/interfaces" revision="805d25348106e8cc6f378c0b153789f3cf8da667" />
-  <extend-project name="LineageOS/android_hardware_nxp_nfc" path="hardware/nxp/nfc" revision="1459e3f219ef447c68d179af76a7e179282ae554" />
+  <extend-project name="LineageOS/android_hardware_nxp_nfc" path="hardware/nxp/nfc" revision="a979882cb9fb1779416ac108260cd87033f3785f" />
   <extend-project name="LineageOS/android_hardware_nxp_secure_element" path="hardware/nxp/secure_element" revision="59bfde8d1f1a8ac08b9c8847a632952e681db69c" />
-  <project path="hardware/oplus" name="LineageOS/android_hardware_oplus" remote="git-hub" revision="b1dc1db2df55601e4125abfdc3bc3f273f3ecb2e" clone-depth="1" />
+  <project path="hardware/oplus" name="LineageOS/android_hardware_oplus" remote="git-hub" revision="15bbc9090464b9a6504b592cbf7ba99fd88a92ba" clone-depth="1" />
   <extend-project name="LineageOS/android_hardware_qcom-caf_common" path="hardware/qcom-caf/common" revision="5cd53603d36aaddd9ba9d882dad5411f1b30fbed" />
   <extend-project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom/audio" revision="1b40af4516a07de1c8dc9fb7ffd2b2c192247967" />
   <extend-project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/msm8953/audio" revision="f9ff4f29d8f330a8a97c4d3b49de5d9f37ebcb8a" />
@@ -138,42 +142,42 @@
   <extend-project name="LineageOS/android_hardware_samsung_nfc" path="hardware/samsung/nfc" revision="51a20495c915cabe0be8060f6cfc0ce194244d72" />
   <extend-project name="LineageOS/android_hardware_st_nfc" path="hardware/st/nfc" revision="b041ec04520f697943a290bcff6921049bd033bb" />
   <extend-project name="LineageOS/android_kernel_configs" path="kernel/configs" revision="091688a5c5186cd124a0d19b06441bb8b04c3073" />
-  <extend-project name="LineageOS/android_lineage-sdk" path="lineage-sdk" revision="c94553c624ef88c7de67b224d1daa7ed10ec7081" />
-  <extend-project name="LineageOS/android_packages_apps_Aperture" path="packages/apps/Aperture" revision="1120b49b7f24e7ef04213db14a6f2e5e52b4f11c" />
-  <extend-project name="LineageOS/android_packages_apps_AudioFX" path="packages/apps/AudioFX" revision="cd989d5081978b062230da28ca20c353b0afd8c3" />
+  <extend-project name="LineageOS/android_lineage-sdk" path="lineage-sdk" revision="f6615160b8063059d6987c0604d6ab612bbe11e6" />
+  <extend-project name="LineageOS/android_packages_apps_Aperture" path="packages/apps/Aperture" revision="a0b16a6bdf9a0f927307adfbcfa3a63cf72dd965" />
+  <extend-project name="LineageOS/android_packages_apps_AudioFX" path="packages/apps/AudioFX" revision="d66c5dfee822daf1e36708d21e117ab5cc999caf" />
   <extend-project name="LineageOS/android_packages_apps_Backgrounds" path="packages/apps/Backgrounds" revision="b087d2df6601aa25939e654028321bb59857d12e" />
-  <extend-project name="LineageOS/android_packages_apps_Camelot" path="packages/apps/Camelot" revision="e11e39767ac3cae5a504683575ca25109353bed6" />
+  <extend-project name="LineageOS/android_packages_apps_Camelot" path="packages/apps/Camelot" revision="41ac69bd0f701b9080eda324600969357ee6a4fe" />
   <extend-project name="LineageOS/android_packages_apps_Car_References" path="packages/apps/Car/References" revision="9b8ad660313a356ef55132f07d0a47a8a9934185" />
   <extend-project name="LineageOS/android_packages_apps_Car_Settings" path="packages/apps/Car/Settings" revision="7917f4fbbced4950145f4eb54e35722e198da18a" />
   <extend-project name="LineageOS/android_packages_apps_Car_SystemUI" path="packages/apps/Car/SystemUI" revision="fbf595b739e32d4b86a2fa620506a4a2bc73bcdf" />
-  <extend-project name="LineageOS/android_packages_apps_Catapult" path="packages/apps/Catapult" revision="80c7f6f1efc71626848d0c020d3ce3a2c300818a" />
-  <extend-project name="LineageOS/android_packages_apps_CellBroadcastReceiver" path="packages/apps/CellBroadcastReceiver" revision="6ea8f37467f03399cff964d47f993b18b220706c" />
+  <extend-project name="LineageOS/android_packages_apps_Catapult" path="packages/apps/Catapult" revision="acd8db8692ce1b62b590abe960d463eb944c5351" />
+  <extend-project name="LineageOS/android_packages_apps_CellBroadcastReceiver" path="packages/apps/CellBroadcastReceiver" revision="4eb26458dcd045ddacabdc364dc3706d3559c765" />
   <extend-project name="LineageOS/android_packages_apps_CertInstaller" path="packages/apps/CertInstaller" revision="59837d466db0e3eaee2bf8a97306807fef6ffa2e" />
-  <extend-project name="LineageOS/android_packages_apps_Contacts" path="packages/apps/Contacts" revision="02bbe49b4ed8e8094d9573ff52747ff8050d9813" />
-  <extend-project name="LineageOS/android_packages_apps_DeskClock" path="packages/apps/DeskClock" revision="12d878eb57f15e1832048384cbe9931a7b8a0fbb" />
-  <extend-project name="LineageOS/android_packages_apps_Dialer" path="packages/apps/Dialer" revision="4cf5aac8afadd084496abab26febd8244865ffba" />
-  <extend-project name="LineageOS/android_packages_apps_DocumentsUI" path="packages/apps/DocumentsUI" revision="860ac584e6b4c8b99a9ba9777d4784e076bc9e5b" />
+  <extend-project name="LineageOS/android_packages_apps_Contacts" path="packages/apps/Contacts" revision="cbaeec745aa4cae5f6869355004a88bc941e7d1b" />
+  <extend-project name="LineageOS/android_packages_apps_DeskClock" path="packages/apps/DeskClock" revision="b02ff1ece93b9727860c34416fff1a32f87ae2ff" />
+  <extend-project name="LineageOS/android_packages_apps_Dialer" path="packages/apps/Dialer" revision="8fa7a1ceff9cc0b379565f1a95da0a4b60ae1ab0" />
+  <extend-project name="LineageOS/android_packages_apps_DocumentsUI" path="packages/apps/DocumentsUI" revision="668e1c6820b33c49574e5e0a0c170c4db4c037a9" />
   <extend-project name="LineageOS/android_packages_apps_EmergencyInfo" path="packages/apps/EmergencyInfo" revision="7366a645b0effc8d8609962230a8fef458339cab" />
   <extend-project name="LineageOS/android_packages_apps_Etar" path="packages/apps/Etar" revision="3cda65da396e64c3ac936512816ad4c35c9a4958" />
   <extend-project name="LineageOS/android_packages_apps_EuiccPolicy" path="packages/apps/EuiccPolicy" revision="7232f94f1a908272d4b72bf13277a54c889f9f2c" />
-  <extend-project name="LineageOS/android_packages_apps_ExactCalculator" path="packages/apps/ExactCalculator" revision="153847a298160cbf10c50bdbcdfbc956ae9400c9" />
-  <extend-project name="LineageOS/android_packages_apps_FMRadio" path="packages/apps/FMRadio" revision="095ae21580f2893b1f00f0bd9b503dc766899ad1" />
-  <extend-project name="LineageOS/android_packages_apps_FlipFlap" path="packages/apps/FlipFlap" revision="3858bf1248a3b30b8c64b85b9d35dc89c16e9ee3" />
+  <extend-project name="LineageOS/android_packages_apps_ExactCalculator" path="packages/apps/ExactCalculator" revision="757bbf129785e3f8eb33d6bf27ebaf19ae89fea7" />
+  <extend-project name="LineageOS/android_packages_apps_FMRadio" path="packages/apps/FMRadio" revision="043921b9c41431ef26a85d15fffe3b0fc0b17e39" />
+  <extend-project name="LineageOS/android_packages_apps_FlipFlap" path="packages/apps/FlipFlap" revision="f316adeb10cd47ef5b9ebbd3dd233bab9055070f" />
   <extend-project name="LineageOS/android_packages_apps_Gallery2" path="packages/apps/Gallery2" revision="73803da5c066e0d6f67319d28087c965234b7850" />
-  <extend-project name="LineageOS/android_packages_apps_Glimpse" path="packages/apps/Glimpse" revision="8de08089dcd87a753c2c23e5861563238f681e99" />
-  <extend-project name="LineageOS/android_packages_apps_Jelly" path="packages/apps/Jelly" revision="def4643279255b0b9eabd526898d23af248a9ad0" />
+  <extend-project name="LineageOS/android_packages_apps_Glimpse" path="packages/apps/Glimpse" revision="c16e3641c87c57556e64076c0a8449dd42e9b9dc" />
+  <extend-project name="LineageOS/android_packages_apps_Jelly" path="packages/apps/Jelly" revision="4af271b1619cac13c9848ee906c240c6bc723dcb" />
   <extend-project name="LineageOS/android_packages_apps_KeyChain" path="packages/apps/KeyChain" revision="ed4de13ea5a250c768fc9b3eee5409d8dfe029ab" />
-  <extend-project name="LineageOS/android_packages_apps_Launcher3" path="packages/apps/Launcher3" revision="f83fbe24ed3c0bd3c4d7cd3186ffadefeda5b7db" />
+  <extend-project name="LineageOS/android_packages_apps_Launcher3" path="packages/apps/Launcher3" revision="35ec64cec8f03580ae3b1b634ba137aaac4680af" />
   <extend-project name="LineageOS/android_packages_apps_LineageCustomizer" path="packages/apps/LineageCustomizer" revision="84b03919bfb15aa3c72bacdd28c1f900df9385db" />
-  <extend-project name="LineageOS/android_packages_apps_LineageParts" path="packages/apps/LineageParts" revision="329b58e8e63da78624c8aa675d9b5dd84d990fe0" />
+  <extend-project name="LineageOS/android_packages_apps_LineageParts" path="packages/apps/LineageParts" revision="9c13aecff05b53f24ef447744bfed49c2a2654de" />
   <extend-project name="LineageOS/android_packages_apps_ManagedProvisioning" path="packages/apps/ManagedProvisioning" revision="0aa9df1fe6873170111f5b415f10b5937f3be711" />
-  <extend-project name="LineageOS/android_packages_apps_Messaging" path="packages/apps/Messaging" revision="e8d54f169338b16d545d175868645ead8c83e979" />
-  <extend-project name="LineageOS/android_packages_apps_Profiles" path="packages/apps/Profiles" revision="0abb3a177f1532b6b85621a7250a6431027f02a6" />
-  <extend-project name="LineageOS/android_packages_apps_Recorder" path="packages/apps/Recorder" revision="8473be8008466b52434887c549ec462fabdb865e" />
+  <extend-project name="LineageOS/android_packages_apps_Messaging" path="packages/apps/Messaging" revision="21c45dc5ab2870a4f15a5b4629579525a9fe4116" />
+  <extend-project name="LineageOS/android_packages_apps_Profiles" path="packages/apps/Profiles" revision="d0d2e04437f647f8791957a4f198013bac3a7152" />
+  <extend-project name="LineageOS/android_packages_apps_Recorder" path="packages/apps/Recorder" revision="510144b179b7705bb377f4b388976467443b9598" />
   <extend-project name="LineageOS/android_packages_apps_Seedvault" path="packages/apps/Seedvault" revision="29301617a99030c3ae0e14de64eadbc73bd2bd63" />
-  <extend-project name="LineageOS/android_packages_apps_Settings" path="packages/apps/Settings" revision="72494c35b673f1b531e1218160e1e514976f6a1e" />
+  <extend-project name="LineageOS/android_packages_apps_Settings" path="packages/apps/Settings" revision="e1b8cd2dde2edd8c513362efc55a770270dce899" />
   <extend-project name="LineageOS/android_packages_apps_SettingsIntelligence" path="packages/apps/SettingsIntelligence" revision="9d4bbdd238e996c2a40f853bc5ff02d4c64a737f" />
-  <extend-project name="LineageOS/android_packages_apps_SetupWizard" path="packages/apps/SetupWizard" revision="715b772f07c52ce0fdb83b9891765f3de992ffb5" />
+  <extend-project name="LineageOS/android_packages_apps_SetupWizard" path="packages/apps/SetupWizard" revision="6dbc721e1ed74d37eccd34ca80bc82d00ec88994" />
   <extend-project name="LineageOS/android_packages_apps_SimpleDeviceConfig" path="packages/apps/SimpleDeviceConfig" revision="a3f56e8b82558fecbea96137c092f22b051199ad" />
   <extend-project name="LineageOS/android_packages_apps_SimpleSettingsConfig" path="packages/apps/SimpleSettingsConfig" revision="4e6f18165761c7833967597bfe02d0f43273f91a" />
   <extend-project name="LineageOS/android_packages_apps_Stk" path="packages/apps/Stk" revision="b2f3844be128358d547c2ec01eef4d2aa5bc1a9c" />
@@ -182,20 +186,23 @@
   <extend-project name="LineageOS/android_packages_apps_ThemePicker" path="packages/apps/ThemePicker" revision="5aff301410dece4ee3f57107e78b77bd32cf94ed" />
   <extend-project name="LineageOS/android_packages_apps_TvSettings" path="packages/apps/TvSettings" revision="4c6b6b8363344ae10ef210e4266d72e97ef706fa" />
   <extend-project name="LineageOS/android_packages_apps_TvSystemUI" path="packages/apps/TvSystemUI" revision="a16aabb2e2e01d2da0e9c50e642310a20827f058" />
-  <extend-project name="LineageOS/android_packages_apps_Twelve" path="packages/apps/Twelve" revision="c5769bd97d54fbe9b67056d0fdb05fdfed733902" />
-  <extend-project name="LineageOS/android_packages_apps_Updater" path="packages/apps/Updater" revision="8cf1eb66814359e02f22495ffaa8fb357b8abbe2" />
+  <extend-project name="LineageOS/android_packages_apps_Twelve" path="packages/apps/Twelve" revision="7dd0d93ef9f9b0ac7ee94af5eb5ebc68544d227b" />
+  <extend-project name="LineageOS/android_packages_apps_Updater" path="packages/apps/Updater" revision="4dbea1722fbb6dd49d8284ae1fffa3c30b725101" />
   <extend-project name="LineageOS/android_packages_apps_WallpaperPicker2" path="packages/apps/WallpaperPicker2" revision="3a776967eb9bd502543355907aa683eb27718f30" />
-  <extend-project name="LineageOS/android_packages_inputmethods_LatinIME" path="packages/inputmethods/LatinIME" revision="4ff34e1668f1be9d5c170e82c63768213a00d343" />
+  <extend-project name="LineageOS/android_packages_inputmethods_LatinIME" path="packages/inputmethods/LatinIME" revision="d9ba77839d6d27399c2af6996f2d15f2a6dfb2df" />
   <extend-project name="LineageOS/android_packages_inputmethods_LeanbackIME" path="packages/inputmethods/LeanbackIME" revision="370ed1b78378b714c0e4ce1794cd3494a5e1321d" />
-  <extend-project name="LineageOS/android_packages_modules_Bluetooth" path="packages/modules/Bluetooth" revision="d585a7b489f93e514ad93de7022b5ba20a660328" />
+  <extend-project name="LineageOS/android_packages_modules_Bluetooth" path="packages/modules/Bluetooth" revision="52cfc06f1464df726c11b47b7ad764ebc5b8f0bf" />
+  <extend-project name="LineageOS/android_packages_modules_CellBroadcastService" path="packages/modules/CellBroadcastService" revision="6659dd3cef9d478eb4c31b78362ef80af2c9d1ac" />
   <extend-project name="LineageOS/android_packages_modules_Connectivity" path="packages/modules/Connectivity" revision="c9f3e7795256bd4a3f99d02e604e24fd1552c2b3" />
-  <extend-project name="LineageOS/android_packages_modules_IntentResolver" path="packages/modules/IntentResolver" revision="9dfd1482e68e427f971d7cc94471948ab96f2d88" />
-  <extend-project name="LineageOS/android_packages_modules_Nfc" path="packages/modules/Nfc" revision="7203ac268dee3cf93668efa11308e4daa94905ab" />
+  <extend-project name="LineageOS/android_packages_modules_IntentResolver" path="packages/modules/IntentResolver" revision="1ea05d8a03d735f270d16c400bd108899a4cc610" />
+  <extend-project name="LineageOS/android_packages_modules_NeuralNetworks" path="packages/modules/NeuralNetworks" revision="901b75f1aeb9dafee87dbc545fcc348e473c24e0" />
+  <extend-project name="LineageOS/android_packages_modules_Nfc" path="packages/modules/Nfc" revision="c41fb61151e8d9b55d0b300a0b36011f4c4b65cc" />
   <extend-project name="LineageOS/android_packages_modules_Permission" path="packages/modules/Permission" revision="ee30155a8872cd022b5b7fb1983fdcf09e752723" />
+  <extend-project name="LineageOS/android_packages_modules_Telephony" path="packages/modules/Telephony" revision="31046c7b0525a978808330a0dab48164c1aaf499" />
   <extend-project name="LineageOS/android_packages_modules_UprobeStats" path="packages/modules/UprobeStats" revision="5625efa2e060adb42105889c0376824572d1190c" />
   <extend-project name="LineageOS/android_packages_modules_Uwb" path="packages/modules/Uwb" revision="444f8cafb61154d159b8ac385f6210e82e26bdc2" />
   <extend-project name="LineageOS/android_packages_modules_Virtualization" path="packages/modules/Virtualization" revision="b00eb1080e007ac84f695edaca6a02ac8dc92040" />
-  <extend-project name="LineageOS/android_packages_modules_Wifi" path="packages/modules/Wifi" revision="8e08d5bf50bb82fa66aab3d1e9e224dd2489955f" />
+  <extend-project name="LineageOS/android_packages_modules_Wifi" path="packages/modules/Wifi" revision="6629ba6a3d04fa7c43e803b824ee5acdfd79867e" />
   <extend-project name="LineageOS/android_packages_modules_adb" path="packages/modules/adb" revision="e7ed41a85f5a0a8c9db0ed7ba21c6ebd277b5db6" />
   <extend-project name="LineageOS/android_packages_modules_common" path="packages/modules/common" revision="987c0721db72b408414bcdd491c8d921ffdfcc5e" />
   <extend-project name="LineageOS/android_packages_overlays_Lineage" path="packages/overlays/Lineage" revision="9e5784b30e406feca0b424ce2adda39adacc1612" />
@@ -204,15 +211,16 @@
   <extend-project name="LineageOS/android_packages_providers_CalendarProvider" path="packages/providers/CalendarProvider" revision="7c9d1276db2c5ec93594551a60e4ccf20cb6ce6a" />
   <extend-project name="LineageOS/android_packages_providers_CallLogProvider" path="packages/providers/CallLogProvider" revision="58304314e1120771f387380d1cfa0a19d516c64e" />
   <extend-project name="LineageOS/android_packages_providers_ContactsProvider" path="packages/providers/ContactsProvider" revision="5cf46a81b86fdcb69b51ce4ce399b84628019618" />
-  <extend-project name="LineageOS/android_packages_providers_DownloadProvider" path="packages/providers/DownloadProvider" revision="c9f481f1eadcb77e31949e3d8c26ded66acab65e" />
-  <extend-project name="LineageOS/android_packages_providers_MediaProvider" path="packages/providers/MediaProvider" revision="e8dff29fd36a7e7ecd865a60c718a93c0d608507" />
-  <extend-project name="LineageOS/android_packages_providers_TelephonyProvider" path="packages/providers/TelephonyProvider" revision="e2a2ea9e708dbfec4e862cb080a393658ce44fae" />
-  <extend-project name="LineageOS/android_packages_resources_devicesettings" path="packages/resources/devicesettings" revision="d34eb962117b913eaacd0f1fdba1772fd0c47520" />
+  <extend-project name="LineageOS/android_packages_providers_DownloadProvider" path="packages/providers/DownloadProvider" revision="02647baed126c33be5c67b39d3fe94180015b3d5" />
+  <extend-project name="LineageOS/android_packages_providers_MediaProvider" path="packages/providers/MediaProvider" revision="d04629507175fed3b0bfd1ea060a376f9d454977" />
+  <extend-project name="LineageOS/android_packages_providers_TelephonyProvider" path="packages/providers/TelephonyProvider" revision="1564e1b2159347ae05ec199b5dbd97ddde6e4897" />
+  <extend-project name="LineageOS/android_packages_resources_devicesettings" path="packages/resources/devicesettings" revision="e1a81f9fcb99f9753dd6d01956e609b1c6d5cd6a" />
   <extend-project name="LineageOS/android_packages_screensavers_PhotoTable" path="packages/screensavers/PhotoTable" revision="45a995b5cf63ea8bd4b46f53a4e252c48e8cbaac" />
-  <extend-project name="LineageOS/android_packages_services_BuiltInPrintService" path="packages/services/BuiltInPrintService" revision="61e106d17630cd547838bf2110637bbf6d28e78d" />
+  <extend-project name="LineageOS/android_packages_services_BuiltInPrintService" path="packages/services/BuiltInPrintService" revision="b6a772e0073f9a5a65fd34a5e07d3ac022f13f35" />
   <extend-project name="LineageOS/android_packages_services_Car" path="packages/services/Car" revision="77cfd1e704b1f969c1634f19176271682227e2ae" />
   <extend-project name="LineageOS/android_packages_services_DeviceAsWebcam" path="packages/services/DeviceAsWebcam" revision="d255c45cb59f5b9e1d670ed716afce8bd3b7d909" />
-  <extend-project name="LineageOS/android_packages_services_Mms" path="packages/services/Mms" revision="9e14dd19d767cd58e3d71c29eefe581be010f053" />
+  <extend-project name="LineageOS/android_packages_services_Iwlan" path="packages/services/Iwlan" revision="3451996691fdd2d2d8b222f035046d2b94b53eef" />
+  <extend-project name="LineageOS/android_packages_services_Mms" path="packages/services/Mms" revision="31a2145d808167147bedecc8665990a1e3198e79" />
   <extend-project name="LineageOS/android_packages_services_Telecomm" path="packages/services/Telecomm" revision="bf073b7e6cbad6ac9a5092ceeab5ae638b7285c1" />
   <extend-project name="LineageOS/android_packages_services_Telephony" path="packages/services/Telephony" revision="7ec78c63c51a9651cfb59c7ef04cf91036eb76c1" />
   <extend-project name="LineageOS/android_packages_wallpapers_LivePicker" path="packages/wallpapers/LivePicker" revision="7c8c1314bb0caeb7b1d2c7cedb3b3007ac5965a6" />
@@ -229,6 +237,7 @@
   <extend-project name="LineageOS/android_system_extras" path="system/extras" revision="52c6bff46ba509eae3ae016e6cd7724d377d5da1" />
   <extend-project name="LineageOS/android_system_incremental_delivery" path="system/incremental_delivery" revision="29346a2161f34d05bc41e737903b1f4473867d49" />
   <extend-project name="LineageOS/android_system_keymaster" path="system/keymaster" revision="014f121ba6bee1244078a06f8507d37ab02eca80" />
+  <extend-project name="LineageOS/android_system_keymint" path="system/keymint" revision="0666636b7d28ec6fb97eab997860f523b7d7cc59" />
   <extend-project name="LineageOS/android_system_libfmq" path="system/libfmq" revision="de47ce5c3e6c033a30e9661dcdbb5957c36a4fd5" />
   <extend-project name="LineageOS/android_system_libufdt" path="system/libufdt" revision="df92216e3fc5f3fe289423a7819bd4a5ed3bd443" />
   <extend-project name="LineageOS/android_system_libziparchive" path="system/libziparchive" revision="646d9dbec9de55489feae57e7a344000efd8fc10" />
@@ -240,10 +249,11 @@
   <extend-project name="LineageOS/android_system_update_engine" path="system/update_engine" revision="fc83053aa2a71885ba8615da9946033adf3462ce" />
   <extend-project name="LineageOS/android_system_vold" path="system/vold" revision="cd2c5dea3e93c07be61576f658d002ecc4570de2" />
   <extend-project name="LineageOS/android_tools_extract-utils" path="tools/extract-utils" revision="44e3b07397a339c2721c637e40cb73159c78ad46" />
-  <extend-project name="LineageOS/android_vendor_apn" path="vendor/apn" revision="7693bb941534e2844165357dac68e6146d0b065b" />
+  <extend-project name="LineageOS/android_trusty_user_base" path="trusty/user/base" revision="bd208e3a3f8cf552836076d882116efcb16da68f" />
+  <extend-project name="LineageOS/android_vendor_apn" path="vendor/apn" revision="2842825e44b5ad6e247467bd7a16c1d8bf80407f" />
   <extend-project name="LineageOS/android_vendor_codeaurora_telephony" path="vendor/codeaurora/telephony" revision="efe21bde722a3585e357bee0e09e5da54f229589" />
-  <extend-project name="LineageOS/android_vendor_crowdin" path="vendor/crowdin" revision="ea5e2fb076f8f668ad5d6d3678da42239a105d84" />
-  <extend-project name="LineageOS/android_vendor_lineage" path="vendor/lineage" revision="ca37c450e98fefb0cd53b864c469c1a7d024c53f" />
+  <extend-project name="LineageOS/android_vendor_crowdin" path="vendor/crowdin" revision="7e25c38b2e72c925ebadc588a14eb1a220d60ed8" />
+  <extend-project name="LineageOS/android_vendor_lineage" path="vendor/lineage" revision="1a4ed79aae70c4ac5ef21c17c27c98f2f651e16a" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8450/audio/agm" revision="35c3491ff5566de4f60a64ad47e74fb39cd192e0" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8450-6.6/audio/agm" revision="58c1c901810528802a10560399d6bc20d8bb29ce" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8550/audio/agm" revision="10316d1cf67a187721ab56af7e7359837c693885" />
@@ -284,7 +294,7 @@
   <extend-project name="LineageOS/android_vendor_qcom_opensource_display-core" path="hardware/qcom-caf/sm8750/display/core" revision="89aa1914da50aae0fb1b2ebf3db38d34fba5f748" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_display-intf" path="hardware/qcom-caf/sm8450-6.6/display/intf" revision="321608d1ce7f0364d69d93ee9cf3c759d54fec55" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_display-intf" path="hardware/qcom-caf/sm8750/display/intf" revision="19b5c055b40bc3d7af4309662eea98c7e7a72cee" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_fm-commonsys" path="vendor/qcom/opensource/commonsys/fm" revision="3afbfe045107a92e58e24f986d4de04e96e2868a" />
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_fm-commonsys" path="vendor/qcom/opensource/commonsys/fm" revision="540325aa462f13972d0e8a2d075165bc6d022ebe" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_healthd-ext" path="vendor/qcom/opensource/healthd-ext" revision="bc2932b076745271d6e5445f40b12662b812b85e" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_interfaces" path="vendor/qcom/opensource/interfaces" revision="eb976d9d55f8e1c251aa9e20baf9b0c06cd30567" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_libfmjni" path="vendor/qcom/opensource/libfmjni" revision="c5ace14ef01fc5842c64284daf26c4ee6b210811" />
@@ -294,13 +304,13 @@
   <extend-project name="LineageOS/android_vendor_qcom_opensource_usb" path="vendor/qcom/opensource/usb" revision="9b4843b6e82832cca985026e590f6a5fd2d50705" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_vibrator" path="vendor/qcom/opensource/vibrator" revision="ff107c42acda49f0609c30e155d1dd9d17b814b9" />
   <extend-project name="LineageOS/android_vendor_qcom_opensource_wfd-commonsys" path="vendor/qcom/opensource/commonsys/wfd" revision="d0887fc40fa6e9e12ccebf8dff1a2b3e24873ce5" />
-  <extend-project name="LineageOS/charter" path="lineage/charter" revision="29a6394fe5d27a8b65f8409a47d74d865c5c9049" />
-  <extend-project name="LineageOS/cm_crowdin" path="lineage/crowdin" revision="ab74e67614e8e9381ea275b20d2b1c81b1c8c094" />
+  <extend-project name="LineageOS/charter" path="lineage/charter" revision="9ee719ec4a84fb72cbc04725e55c0da833fe6db6" />
+  <extend-project name="LineageOS/cm_crowdin" path="lineage/crowdin" revision="6cb0c35537d878d046ab50d20b2f9304c550d456" />
   <extend-project name="LineageOS/contributors-cloud-generator" path="lineage/contributors-cloud-generator" revision="68b3aa8a899337047ef18b22baa91dea54d9bb18" />
-  <extend-project name="LineageOS/hudson" path="lineage/hudson" revision="ae04feb4bb3bb481e4eeb57caf86f1a1f95fb6b7" />
-  <extend-project name="LineageOS/lineage_wiki" path="lineage/wiki" revision="aa06ba20f9afdb979b035d1a0063e0bcb17cb020" />
-  <extend-project name="LineageOS/mirror" path="lineage/mirror" revision="7dd67c4c05f4f6cc14597cd0c4f8e6643cb2ee64" />
-  <extend-project name="LineageOS/scripts" path="lineage/scripts" revision="abe932a7a4848f2783d9385d816fc14221287944" />
+  <extend-project name="LineageOS/hudson" path="lineage/hudson" revision="9ca2504327ca761a2f0b79fe1c1b0eb9d96a53a6" />
+  <extend-project name="LineageOS/lineage_wiki" path="lineage/wiki" revision="14a36a07db381f12db16c1a588221181ce1f50df" />
+  <extend-project name="LineageOS/mirror" path="lineage/mirror" revision="42137f75bd6e50f7813efdc4f8d0e3c219621e01" />
+  <extend-project name="LineageOS/scripts" path="lineage/scripts" revision="c2af5e2999162edce555ac267783eb4009fe450e" />
   <extend-project name="LineageOS/www" path="lineage/website" revision="ca73ca067d4277d1b2cf36f4af387bb7d795b70c" />
   <project path="vendor/gapps" name="MindTheGapps/vendor_gapps" remote="git-lab" revision="f8cdcffc2fb9181b8cc5a9b02d4b5908b64e5cdd" clone-depth="1" />
   <project path="vendor/hardware_overlay" name="MisterZtr/vendor_hardware_overlay" remote="git-hub" revision="fcd3782f7262b82ff3a34115d45a540f63d42508" clone-depth="1" />
@@ -363,7 +373,6 @@
   <extend-project name="platform/external/TestParameterInjector" path="external/TestParameterInjector" revision="f3ffbbbe274768d5b668307fd7ee6fbdec0fe006" />
   <extend-project name="platform/external/XMP-Toolkit-SDK" path="external/XMP-Toolkit-SDK" revision="83f7b87cad246ed89c6c7cc66bfcfeeccec6cc99" />
   <extend-project name="platform/external/XNNPACK" path="external/XNNPACK" revision="bfbb1041ed7198ade6e79897560d1bc7b9ec372d" />
-  <extend-project name="platform/external/aac" path="external/aac" revision="7065817d7628fe9608ba4dfac48f0107cd265a1d" />
   <extend-project name="platform/external/abseil-cpp" path="external/abseil-cpp" revision="2bf8472a92b84fe4617eeb50053e7a942edcb1b3" />
   <extend-project name="platform/external/accessibility-test-framework" path="external/accessibility-test-framework" revision="58cbde8d913f4c100f96cbe9afc9b6be6a65c26b" />
   <extend-project name="platform/external/accompanist" path="external/accompanist" revision="fc128f9ddbadbc09784968ff2349eba6ef7b18ba" />
@@ -514,7 +523,6 @@
   <extend-project name="platform/external/hafnium" path="external/hafnium" revision="3de19c1e7514d83ab87e6ee0350f47312d235362" />
   <extend-project name="platform/external/hamcrest" path="external/hamcrest" revision="9580841c6c1546d56fcb22ef41a9f560a5e9ba42" />
   <extend-project name="platform/external/harfbuzz_ng" path="external/harfbuzz_ng" revision="01f7182eb663898cf670b5374a8381f480bec857" />
-  <extend-project name="platform/external/hplip" path="external/hplip" revision="8384218c3a18ccddacfd0106c9922d975ef1f7b7" />
   <extend-project name="platform/external/hyphenation-patterns" path="external/hyphenation-patterns" revision="2ff7aab8fae23b184045f23b8bc54dfade10ed46" />
   <extend-project name="platform/external/iamf_tools" path="external/iamf_tools" revision="e968b763153e14f657991c659b2f3d2c159761c5" />
   <extend-project name="platform/external/icing" path="external/icing" revision="78cf2963307cc187b56f885bab51d83bae57ca01" />
@@ -823,7 +831,6 @@
   <extend-project name="platform/external/toybox" path="external/toybox" revision="6209e96a73014f40e476cfb64cc351f32382a075" />
   <extend-project name="platform/external/tpm2-tss" path="external/tpm2-tss" revision="09ac0e71dc8456e9716637de6a9189b220694f99" />
   <extend-project name="platform/external/trace-cmd" path="external/trace-cmd" revision="1a64f1f17f638621e4fc245b8716c5c7a5baf6bd" />
-  <extend-project name="platform/external/tremolo" path="external/tremolo" revision="bda690e46497e1f65c5077173b9c548e6e0cd5a1" />
   <extend-project name="platform/external/truth" path="external/truth" revision="cda6c69e1b9c0258b352fb7ac2d1b121c04d534b" />
   <extend-project name="platform/external/turbine" path="external/turbine" revision="48b199d42cf500130d2a947fd0522c5ae6ecc2a1" />
   <extend-project name="platform/external/ublksrv" path="external/ublksrv" revision="67785274f84d582356855c3c5456f80db6bac1a8" />
@@ -886,7 +893,6 @@
   <extend-project name="platform/frameworks/proto_logging" path="frameworks/proto_logging" revision="cef5253cee341d943c2972775e047ca368e9b1ee" />
   <extend-project name="platform/frameworks/rs" path="frameworks/rs" revision="87c3574b17ce98f73bf72d7d6b904a00cf8438fd" />
   <extend-project name="platform/frameworks/wilhelm" path="frameworks/wilhelm" revision="1bd6fdb6d12498f8433fcad4db7a3e5836c7ec5e" />
-  <extend-project name="platform/hardware/broadcom/wlan" path="hardware/broadcom/wlan" revision="f347e286cd515b5afc16926d03d159273439719e" />
   <extend-project name="platform/hardware/google/aemu" path="hardware/google/aemu" revision="39eb78a922e37c3c18a81e9e3c9e4de45b477e02" />
   <extend-project name="platform/hardware/google/apf" path="hardware/google/apf" revision="e4f366932f9fa043cb452b03238e59a4b8533e6e" />
   <extend-project name="platform/hardware/google/av" path="hardware/google/av" revision="5a551a542ca8feb0fb95da573b13355023bd1e93" />
@@ -956,7 +962,6 @@
   <extend-project name="platform/packages/modules/AppSearch" path="packages/modules/AppSearch" revision="66fdb746655f01346649c34d380faf5dad593b98" />
   <extend-project name="platform/packages/modules/ArtPrebuilt" path="packages/modules/ArtPrebuilt" revision="bee62eeff9f366e5887a439b71f17a43d678be81" />
   <extend-project name="platform/packages/modules/CaptivePortalLogin" path="packages/modules/CaptivePortalLogin" revision="9ff48afa2f0b6991b34a58c8cade756840cc465d" />
-  <extend-project name="platform/packages/modules/CellBroadcastService" path="packages/modules/CellBroadcastService" revision="fdf6660c55ca39d7341a3a5da7f82fad1f7f2787" />
   <extend-project name="platform/packages/modules/ConfigInfrastructure" path="packages/modules/ConfigInfrastructure" revision="0c59a9196a09ef1f02571d10525e2cb1d2b8fc53" />
   <extend-project name="platform/packages/modules/CrashRecovery" path="packages/modules/CrashRecovery" revision="3253802f854a8d7ad93eb8a47c9bfbead7f541ad" />
   <extend-project name="platform/packages/modules/DeviceLock" path="packages/modules/DeviceLock" revision="f93460221d41b5b82dc3de2576e8a64c816d83af" />
@@ -970,7 +975,6 @@
   <extend-project name="platform/packages/modules/Media" path="packages/modules/Media" revision="459248ebc641ab54fb70dac98bc7fd8d1de5fa1c" />
   <extend-project name="platform/packages/modules/ModuleMetadata" path="packages/modules/ModuleMetadata" revision="6a27b364e5e3849a8acebaebec7f8157a0e715fe" />
   <extend-project name="platform/packages/modules/NetworkStack" path="packages/modules/NetworkStack" revision="853cb402bf02cd935d06d42c1155b0023eabd3e6" />
-  <extend-project name="platform/packages/modules/NeuralNetworks" path="packages/modules/NeuralNetworks" revision="a6875e5d6e976da6cda958b57ed6f5ed69360d6b" />
   <extend-project name="platform/packages/modules/OnDevicePersonalization" path="packages/modules/OnDevicePersonalization" revision="aa6f8aa709297a502f76e79575d7b72fe8788c59" />
   <extend-project name="platform/packages/modules/Profiling" path="packages/modules/Profiling" revision="a9e8329f066e5d348a9a4034e534ba940fdc3bbb" />
   <extend-project name="platform/packages/modules/RemoteKeyProvisioning" path="packages/modules/RemoteKeyProvisioning" revision="2f638cbf046e0eaf58a82a62e2ec8367fe7e81e7" />
@@ -979,7 +983,6 @@
   <extend-project name="platform/packages/modules/SdkExtensions" path="packages/modules/SdkExtensions" revision="4d10e57070bb9c6edcd13bf74e9d01717b2a5ecf" />
   <extend-project name="platform/packages/modules/StatsD" path="packages/modules/StatsD" revision="aae39057403d4538cb56c856b880fd02d5765a1e" />
   <extend-project name="platform/packages/modules/Telecom" path="packages/modules/Telecom" revision="6f7ac5d4692c1d807763056bbdee14e192105aef" />
-  <extend-project name="platform/packages/modules/Telephony" path="packages/modules/Telephony" revision="6175c04a2cb3254455c58c9c653dc36a8a7e6dac" />
   <extend-project name="platform/packages/modules/ThreadNetwork" path="packages/modules/ThreadNetwork" revision="dbea7b3705126b234f019dc2996688cc380daa7c" />
   <extend-project name="platform/packages/modules/desktop/Serviceability" path="packages/modules/desktop/Serviceability" revision="4859d689379ca4c3afbaa334bf42a626913b92ab" />
   <extend-project name="platform/packages/modules/vndk" path="packages/modules/vndk" revision="f2caada6c9378ba37879c5b952fab07cf0f46e16" />
@@ -990,7 +993,6 @@
   <extend-project name="platform/packages/screensavers/Basic" path="packages/screensavers/Basic" revision="d40b7351a686e5305dfd70a7b17ae55e4ff821cc" />
   <extend-project name="platform/packages/services/AlternativeNetworkAccess" path="packages/services/AlternativeNetworkAccess" revision="477f82fca76049afdb73638f2e6fc0f6a1b02cb4" />
   <extend-project name="platform/packages/services/CrossDeviceSync" path="packages/services/CrossDeviceSync" revision="7c81d48ba6461ceaf799ebb118023f3fae80330f" />
-  <extend-project name="platform/packages/services/Iwlan" path="packages/services/Iwlan" revision="42b97ec9ec3f8a0f5ad4190607ad56fd749e66b7" />
   <extend-project name="platform/packages/services/Mtp" path="packages/services/Mtp" revision="37ec52b1c7f36818dc3de2b6d021f97d244a7569" />
   <extend-project name="platform/packages/services/QualifiedNetworksService" path="packages/services/QualifiedNetworksService" revision="d89dc3ce55aedd6b4b4dea29d901efec7e8ec935" />
   <extend-project name="platform/pdk" path="pdk" revision="ac7df209e3ba002eb4fcfc7c8d4b818a0371fca4" />
@@ -1068,7 +1070,6 @@
   <extend-project name="platform/system/gsid" path="system/gsid" revision="c3bb36a46918c3cd6667857bc84367597c455a52" />
   <extend-project name="platform/system/hardware/interfaces" path="system/hardware/interfaces" revision="8266ce79ba801eb1cb71f123651ab083ad1c1044" />
   <extend-project name="platform/system/hwservicemanager" path="system/hwservicemanager" revision="21b593ef1d78e8fd23140bac5255bcbc51d5aea0" />
-  <extend-project name="platform/system/keymint" path="system/keymint" revision="748182e106e68bb3661f733be3383a1b548fa51b" />
   <extend-project name="platform/system/libartpalette" path="system/libartpalette" revision="04477914833f33d061ed37561eacaeb525dc2887" />
   <extend-project name="platform/system/libbase" path="system/libbase" revision="bdf0f4db82fae78492c92a55d473aacc4e963e79" />
   <extend-project name="platform/system/libcppbor" path="system/libcppbor" revision="93f3967a33aaba470449728abdb972834537b223" />
@@ -1175,7 +1176,6 @@
   <extend-project name="trusty/external/trusted-firmware-a" path="external/trusty/arm-trusted-firmware" revision="7001ff693be2acbb943a1b3dd6f581fa8c58b3e1" />
   <extend-project name="trusty/external/trusty" path="external/trusty/bootloader" revision="978094a947c54ede8cc1c85c800fa1b138beea2a" />
   <extend-project name="trusty/host/common" path="trusty/host/common" revision="6691e0c4c5ea1deeb0bde6b2deabe6e97265df9e" />
-  <extend-project name="trusty/lib" path="trusty/user/base" revision="ecd3ec6263123df45f819a06592c3b9e214c6780" />
   <extend-project name="trusty/lk/common" path="external/trusty/lk" revision="e7d7c3ac58ff27a629cf38a6dbfaaf553e5405dd" />
   <extend-project name="trusty/lk/nxp" path="trusty/hardware/nxp" revision="b7edfedaf3b4660d1d1b57087424bb56e5f59bde" />
   <extend-project name="trusty/lk/trusty" path="trusty/kernel" revision="a90c6fecc7a66d1029b75422944579091e555b69" />
