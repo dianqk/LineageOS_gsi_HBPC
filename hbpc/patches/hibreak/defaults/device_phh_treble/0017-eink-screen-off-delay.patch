@@ -1,0 +1,32 @@
+From 647b33027cd8aea579d987c6dbf613523b6b2513 Mon Sep 17 00:00:00 2001
+From: dianqk <dianqk@dianqk.net>
+Date: Sat, 5 Dec 2026 21:36:18 +0800
+Subject: [PATCH] defaults: enable the E-Ink screen-off wait
+
+The product overlay sets config_einkScreenOffDelayMs to 600 ms. After a
+non-proximity sleep request the framework keeps the display on for that long,
+so the keyguard/dozing frame is presented and the E-Ink panel finishes its
+update before the display turns off. Without the wait the panel keeps the app
+frame from before locking and the next wake reveals it.
+---
+ .../base/core/res/res/values/hibreak_eink_screen_off.xml  | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+ create mode 100644 bigme-eink/overlay/frameworks/base/core/res/res/values/hibreak_eink_screen_off.xml
+
+diff --git a/bigme-eink/overlay/frameworks/base/core/res/res/values/hibreak_eink_screen_off.xml b/bigme-eink/overlay/frameworks/base/core/res/res/values/hibreak_eink_screen_off.xml
+new file mode 100644
+index 0000000..8528b16
+--- /dev/null
++++ b/bigme-eink/overlay/frameworks/base/core/res/res/values/hibreak_eink_screen_off.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <!-- Hold the display on after a sleep request so the keyguard/dozing frame reaches the
++         E-Ink panel before it turns off; otherwise the previous app frame stays on the
++         panel and is revealed by the next wake. Kill switch:
++         persist.debug.hibreak.screen_off_delay=0. -->
++    <integer name="config_einkScreenOffDelayMs">600</integer>
++</resources>
+-- 
+2.56.0
+

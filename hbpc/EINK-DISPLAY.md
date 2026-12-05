@@ -70,6 +70,7 @@ Each item below has a runtime switch, a `persist.debug.hibreak.*` property (sett
 | Touch scroll detection | `persist.debug.hibreak.touch_scroll` | next app switch |
 | IME layer flag (waveform 137) | `persist.debug.hibreak.ime_layer_flag` | next keyboard show |
 | E-Ink daemon as system user (`1` = back to root) | `persist.debug.hibreak.einkd_root` | from boot completion (set, then reboot) |
+| Screen-off wait (see below) | `persist.debug.hibreak.screen_off_delay` | next screen off |
 
 ## No ColorFade on sleep/wake
 
@@ -85,6 +86,28 @@ off with the last drawn frame (normally the keyguard).
 ```sh
 adb shell dumpsys display | grep mColorFadeEnabled   # false
 ```
+
+## Screen-off wait
+
+Patches (feature `eink-screen-off-wait`):
+[`shared/frameworks_base/0026-eink-screen-off-delay.patch`](patches/hibreak/shared/frameworks_base/0026-eink-screen-off-delay.patch)
+(framework delay) and
+[`defaults/device_phh_treble/0017-eink-screen-off-delay.patch`](patches/hibreak/defaults/device_phh_treble/0017-eink-screen-off-delay.patch)
+(product overlay).
+
+The keyguard transition into DOZING starts with the sleep request, but the display turns off
+within tens of milliseconds. The E-Ink panel needs about 250 ms after the frame commit, so it
+keeps the app frame from before locking; the next wake can reveal that frame before the live
+keyguard is drawn. The framework holds the screen-off unblock for
+`config_einkScreenOffDelayMs` (0 in framework-res, 600 ms in the product overlay) after a
+non-proximity screen-off request. The dozing keyguard frame is presented during the hold and
+the panel finishes its update; then the display turns off. No custom sleep page is drawn.
+
+`persist.debug.hibreak.screen_off_delay` overrides the delay in milliseconds; 0 disables it.
+Proximity screen-off is unchanged. The wait is bounded by the configured delay, not by a
+frame-present callback: if the keyguard takes longer than 600 ms to draw, the app frame can
+still remain. Logs: `WindowManager: E-Ink: holding screen off for 600 ms` and
+`E-Ink: releasing screen off`.
 
 ## WebView flags
 

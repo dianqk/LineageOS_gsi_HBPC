@@ -337,6 +337,12 @@
   },
   {
     "project": "frameworks/base",
+    "patch": "patches/hibreak/shared/frameworks_base/0026-eink-screen-off-delay.patch",
+    "category": "shared",
+    "feature": "eink-screen-off-wait"
+  },
+  {
+    "project": "frameworks/base",
     "patch": "patches/hibreak/device/frameworks_base/0002-no-color-fade-property.patch",
     "category": "device",
     "feature": "eink-no-color-fade"
@@ -418,6 +424,12 @@
     "patch": "patches/hibreak/defaults/device_phh_treble/0016-make-volte-available.patch",
     "category": "defaults",
     "feature": "mtk-volte"
+  },
+  {
+    "project": "device/phh/treble",
+    "patch": "patches/hibreak/defaults/device_phh_treble/0017-eink-screen-off-delay.patch",
+    "category": "defaults",
+    "feature": "eink-screen-off-wait"
   },
   {
     "project": "frameworks/opt/telephony",

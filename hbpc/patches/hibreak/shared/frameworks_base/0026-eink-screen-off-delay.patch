@@ -1,0 +1,118 @@
+From e35ce7d50c03d97258b6834a4751c6542eadfe65 Mon Sep 17 00:00:00 2001
+From: dianqk <dianqk@dianqk.net>
+Date: Sat, 5 Dec 2026 21:35:54 +0800
+Subject: [PATCH] shared: hold the E-Ink display on after sleep
+
+The keyguard transition to DOZING starts with the sleep request, but the display
+turns off within tens of milliseconds. The E-Ink panel needs about 250 ms after
+the frame commit, so it keeps the app frame that was on screen before locking;
+the next wake reveals it before the live keyguard is drawn.
+
+Hold the screen-off unblock for config_einkScreenOffDelayMs (0 in the framework,
+600 ms in the product overlay) after the non-proximity screen-off request. The
+keyguard/dozing frame is then presented and the panel finishes its update before
+the display turns off. persist.debug.hibreak.screen_off_delay overrides the
+delay for testing; 0 disables it. Proximity screen-off is unchanged.
+
+Change-Id: I10cc28bf5bb1a1d0b8c141bb6152e8249d1a0ab3
+---
+ .../res/res/values/config_eink_screen_off.xml | 22 +++++++++++++
+ core/res/res/values/symbols.xml               |  1 +
+ .../server/policy/PhoneWindowManager.java     | 33 ++++++++++++++++++-
+ 3 files changed, 55 insertions(+), 1 deletion(-)
+ create mode 100644 core/res/res/values/config_eink_screen_off.xml
+
+diff --git a/core/res/res/values/config_eink_screen_off.xml b/core/res/res/values/config_eink_screen_off.xml
+new file mode 100644
+index 000000000..9d61b63c8
+--- /dev/null
++++ b/core/res/res/values/config_eink_screen_off.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2026 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <!-- E-Ink: keep the display on for this many milliseconds after a sleep request so the
++         keyguard/dozing frame is presented and the panel finishes its update before the
++         display turns off. 0 disables the wait. -->
++    <integer name="config_einkScreenOffDelayMs">0</integer>
++</resources>
+diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
+index 2b38ce957..feed78783 100644
+--- a/core/res/res/values/symbols.xml
++++ b/core/res/res/values/symbols.xml
+@@ -6351,6 +6351,7 @@
+   <java-symbol type="bool" name="config_flatWindowAppearance" />
+   <java-symbol type="bool" name="config_staticTouchFeedback" />
+   <java-symbol type="bool" name="config_einkStaticTextCursor" />
++  <java-symbol type="integer" name="config_einkScreenOffDelayMs" />
+     <java-symbol type="bool" name="config_staticSystemGestures" />
+     <java-symbol type="bool" name="config_predictiveBackAnimation" />
+ </resources>
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index 69fefe33b..f177c2740 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -6472,7 +6472,28 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+     @Override
+     public void screenTurningOff(int displayId, ScreenOffListener screenOffListener) {
+-        mWindowManagerFuncs.screenTurningOff(displayId, screenOffListener);
++        final ScreenOffListener listener;
++        if (displayId == DEFAULT_DISPLAY) {
++            // E-Ink: the keyguard enters DOZING after the sleep request, but the display
++            // otherwise turns off within tens of milliseconds and cuts the panel update short.
++            // Hold the screen off long enough for the dozing keyguard frame to reach the panel;
++            // without it the panel keeps the previous app frame, which the next wake reveals.
++            listener = () -> {
++                final int delayMs = getEinkScreenOffDelayMs();
++                if (delayMs > 0) {
++                    Slog.i(TAG, "E-Ink: holding screen off for " + delayMs + " ms");
++                    mHandler.postDelayed(() -> {
++                        Slog.i(TAG, "E-Ink: releasing screen off");
++                        screenOffListener.onScreenOff();
++                    }, delayMs);
++                } else {
++                    screenOffListener.onScreenOff();
++                }
++            };
++        } else {
++            listener = screenOffListener;
++        }
++        mWindowManagerFuncs.screenTurningOff(displayId, listener);
+         if (displayId != DEFAULT_DISPLAY) {
+             return;
+         }
+@@ -6485,6 +6506,16 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+         }
+     }
+ 
++    /**
++     * E-Ink: delay before the display turns off after a sleep request, so the keyguard/dozing
++     * frame is presented and the panel finishes its update. The debug property overrides the
++     * product overlay; 0 disables the wait.
++     */
++    private int getEinkScreenOffDelayMs() {
++        return SystemProperties.getInt("persist.debug.hibreak.screen_off_delay",
++                mContext.getResources().getInteger(R.integer.config_einkScreenOffDelayMs));
++    }
++
+     private void reportScreenStateToVrManager(boolean isScreenOn) {
+         if (mVrManagerInternal == null) {
+             return;
+-- 
+2.56.0
+

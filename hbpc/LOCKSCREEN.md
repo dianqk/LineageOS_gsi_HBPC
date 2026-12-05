@@ -89,3 +89,9 @@ delete/clear/confirm; incorrect PIN feedback; returning to lockscreen; fingerpri
 from lockscreen and PIN, including while an upswipe is in progress; repeated
 sleep/wake; notification, large-font, landscape and accessibility layout. The
 source/build checks cannot establish physical E-Ink refresh quality.
+
+Sleep holds the display on for `config_einkScreenOffDelayMs` (600 ms) after a
+non-proximity screen-off request, so the dozing keyguard frame is presented and the E-Ink
+panel finishes its update before the display turns off. Without it the panel can keep the
+app frame from before locking, which the next wake would reveal. See
+[EINK-DISPLAY.md](EINK-DISPLAY.md#screen-off-wait).

@@ -119,6 +119,7 @@ links to its actual patch in the project index below.
 | XRZ clean frequency after user input | `device` | [PowerManagerService pulse](patches/hibreak/device/frameworks_base/0001-xrz-check-commit-pulse.patch), [dedicated SELinux label](patches/hibreak/device/system_sepolicy/0001-xrz-check-commit-property.patch), [Reading scene interval](patches/hibreak/device/vendor_a9_services/0003-reading-scene-clean-frequency.patch); [scope](EINK-CLEAN.md). | `vendor.xrz.check_commit` 1 for 800 ms after touch/button, so per-app clean intervals take effect. |
 | One-shot GC16 clear | `device` | [SurfaceFlinger transaction 1113](patches/hibreak/device/frameworks_native/0001-one-shot-gc16-clear.patch) and [clear key and tile](patches/hibreak/device/vendor_a9_services/0004-gc16-clear-actions.patch); [scope](EINK-CLEAN.md). | One full clear of the current image per request, released after present; no overlay frames. |
 | No ColorFade on sleep/wake | `defaults` / `device` | [overlay](patches/hibreak/defaults/device_phh_treble/0010-disable-color-fade.patch) `config_displayColorFadeDisabled`; [kill switch](patches/hibreak/device/frameworks_base/0002-no-color-fade-property.patch) `persist.debug.hibreak.no_color_fade`; [scope](EINK-DISPLAY.md). | No screenshot fade or black cover frames on sleep/wake. |
+| E-Ink screen-off wait | `shared` / `defaults` | [PhoneWindowManager delay](patches/hibreak/shared/frameworks_base/0026-eink-screen-off-delay.patch) and [product overlay](patches/hibreak/defaults/device_phh_treble/0017-eink-screen-off-delay.patch); kill switch `persist.debug.hibreak.screen_off_delay`; [scope](EINK-DISPLAY.md#screen-off-wait). | Holds the display on for 600 ms after a non-proximity sleep request so the keyguard/dozing frame is presented and the panel finishes its update. Without it the panel keeps the app frame from before locking, which the next wake reveals. Proximity screen-off is unchanged. |
 | E-Ink WebView flags | `defaults` | [oneshot shell-user service, script and SELinux domain](patches/hibreak/defaults/device_phh_treble/0011-eink-webview-flags.patch); kill switch `persist.debug.hibreak.webview_flags`; [scope](EINK-DISPLAY.md). | `/data/local/tmp/webview-command-line`: no smooth scrolling or elastic overscroll; a user's own file is kept. |
 | E-Ink composition-only damage | `device` | [`Output`/`OutputLayer`](patches/hibreak/device/frameworks_native/0002-composition-only-damage.patch); kill switch `persist.debug.hibreak.composition_damage`; [scope](EINK-DISPLAY.md). | Removed/moved/faded layers: unchanged layers below send the exposed area as damage, so the composer updates it. |
 | E-Ink touch scroll detection | `device` | [gesture-monitor spy in the E-Ink service](patches/hibreak/device/vendor_a9_services/0006-touch-scroll-detection.patch); kill switch `persist.debug.hibreak.touch_scroll`; [scope](EINK-DISPLAY.md). | Scroll optimization also in Chrome/WebView/Flutter: finger drags > 10 px; never pilfers; opted-in apps only. |
@@ -206,8 +207,9 @@ See [OPAQUE-UI.md](OPAQUE-UI.md) for dependencies and source-checkout rollback.
 The retired sleep keyguard (custom wallpaper/text page, display-OFF gate and
 presentation-fence hold) and the later E-Ink sleep page (doze on sleep, screen-off
 wait, picture/clock/lock-screen/custom-image modes and the E-Ink app setting) are not
-in the series. Sleep keeps the stock path: the panel keeps the frame present when the
-display turns off. Follow-up fixups are squashed into their feature patches
+in the series. Sleep keeps the stock path, with a 600 ms screen-off wait so the dozing
+keyguard frame reaches the panel before the display turns off. Follow-up fixups are
+squashed into their feature patches
 (tree-identical). See [Overview, tiles and sleep](OVERVIEW-TILES-SLEEP.md).
 Static E-Ink keyguard/PIN, Overview feedback, menus and quick-settings outlines remain.
 The old Regal-through-unlock policy was already retired and is not restored.

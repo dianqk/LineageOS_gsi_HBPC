@@ -840,6 +840,15 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
     if 'eink_sleep' in controls_resources or 'Sleep screen' in controls_resources:
         raise RuntimeError('retired E-Ink sleep screen strings retained')
     print('PASS: retired E-Ink sleep page, doze-on-sleep and app setting absent')
+    # E-Ink screen-off wait: keep the display on after a sleep request so the keyguard/dozing
+    # frame is presented and the panel finishes its update before the display turns off.
+    require_value(framework, 'integer/config_einkScreenOffDelayMs', '0')
+    require_value(overlay, 'integer/config_einkScreenOffDelayMs', '600')
+    for marker in [b'E-Ink: holding screen off for ', b'E-Ink: releasing screen off',
+                   b'persist.debug.hibreak.screen_off_delay']:
+        if marker not in services_code:
+            raise RuntimeError('E-Ink screen-off wait missing from services: ' + repr(marker))
+    print('PASS: E-Ink screen-off wait (600 ms, keyguard frame reaches the panel)')
     # mtk-volte: patched MediaTek IMS service as a platform-signed privileged system app.
     mtk = json.loads((Path(__file__).with_name('mtk-ims') / 'source.json').read_text())
     ims_apk = apk(mtk['system_apk'], 'mtk-ims.apk')

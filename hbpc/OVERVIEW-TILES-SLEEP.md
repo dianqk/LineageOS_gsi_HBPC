@@ -47,6 +47,8 @@ or Always show in Settings > System > Status bar > Brightness slider.
 The custom sleep keyguard of September 2026 (display-off gates, a centered sleep page
 and wallpaper worker, `ro.bigme.eink_sleep_keyguard`) and the later E-Ink sleep page
 (doze on sleep, screen-off wait, picture/clock/lock-screen/custom-image modes and the
-E-Ink app setting) are not part of the series. Sleep uses the stock path: the panel
-keeps the frame present when the display turns off. The
+E-Ink app setting) are not part of the series. Sleep uses the stock path: the framework
+holds the display on for 600 ms after the sleep request
+([screen-off wait](EINK-DISPLAY.md#screen-off-wait)) so the dozing keyguard frame reaches
+the panel before it turns off. The
 [static black/white keyguard and PIN](LOCKSCREEN.md) is unchanged.
