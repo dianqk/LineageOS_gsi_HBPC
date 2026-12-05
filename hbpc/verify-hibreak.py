@@ -821,63 +821,25 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
     if b'Landroidx/core/animation/PlatformDurationScaleBridge;' not in dex(sysui_apk):
         raise RuntimeError('SystemUI AndroidX animation scale bridge missing')
     print('PASS: SystemUI AndroidX animation scale bridge')
-    # E-Ink picture sleep screen: keyguard DOZING section, white sleep scrims, E-Ink app setting.
+    # The E-Ink sleep page and its E-Ink app setting were retired: sleep keeps the stock
+    # path. Reject stale copies from an earlier image.
     sysui_code = dex(sysui_apk)
-    for marker in [b'Lcom/android/systemui/keyguard/ui/view/layout/sections/EinkSleepScreenSection;',
-                   b'hibreak_sleep_screen_mode', b'EinkSleepScreen']:
-        if marker not in sysui_code:
-            raise RuntimeError('E-Ink sleep screen missing from SystemUI: ' + repr(marker))
-    require_value(sysui_resources, 'string/hibreak_eink_sleep_locked_at', '"Locked')
-    require_value(sysui_resources, 'string/hibreak_eink_sleep_locked_at', '"锁定于', 'zh-rCN')
-    if 'res/drawable/hibreak_eink_sleep_logo.xml' not in sysui_files:
-        raise RuntimeError('E-Ink sleep screen logo missing')
-    if b'hibreak_sleep_screen_mode' not in controls:
-        raise RuntimeError('E-Ink app sleep screen setting missing')
-    print('PASS: E-Ink picture sleep screen (DOZING page, logo, localized lock time, app setting)')
-    # Sleep screen reaches the panel: doze dream on sleep (framework, product overlay) and
-    # SystemUI screen-off wait (presented + settle, bounded), one kill switch for both.
-    require_value(framework, 'bool/config_einkDozeOnSleep', 'false')
-    require_value(overlay, 'bool/config_einkDozeOnSleep', 'true')
-    for marker in [b'doze on sleep: component=', b'persist.debug.hibreak.sleep_screen_wait']:
-        if marker not in services_code:
-            raise RuntimeError('E-Ink doze on sleep missing from services: ' + repr(marker))
-    for marker in [b'Lcom/android/systemui/doze/EinkSleepScreenGate;',
-                   b'screen-off control: waiting', b'page presented +',
-                   b', releasing screen off +', b'persist.debug.hibreak.sleep_screen_wait']:
-        if marker not in sysui_code:
-            raise RuntimeError('E-Ink sleep screen-off wait missing from SystemUI: ' + repr(marker))
-    require_value(sysui_resources, 'integer/config_einkSleepSettleMs', '400')
-    require_value(sysui_resources, 'integer/config_einkSleepTimeoutMs', '1500')
-    print('PASS: E-Ink sleep screen-off wait (doze on sleep, 400 ms settle, 1500 ms timeout, kill switch)')
-    # Sleep screen modes: clock (refreshed while dozing), lock screen capture, custom image read
-    # through the E-Ink app's provider; the app offers every mode in English and Chinese.
-    for marker in [b'Lcom/android/systemui/doze/EinkSleepScreenRefresher;', b'EinkSleepScreen:clock',
-                   b'refresh: ', b'lock screen captured',
-                   b'content://net.dianqk.hibreak.eink.sleepscreen/image',
-                   b'hibreak_sleep_screen_image_time']:
-        if marker not in sysui_code:
-            raise RuntimeError('E-Ink sleep screen mode missing from SystemUI: ' + repr(marker))
-    require_value(sysui_resources, 'integer/config_einkSleepRefreshTimeoutMs', '3000')
-    for marker in [b'Lnet/dianqk/hibreak/eink/SleepScreenImageProvider;', b'clock_15',
-                   b'lockscreen', b'hibreak_sleep_screen_image']:
-        if marker not in controls:
-            raise RuntimeError('E-Ink app sleep screen mode missing: ' + repr(marker))
-    controls_manifest = run(tree / 'prebuilts/sdk/tools/linux/bin/aapt2', 'dump', 'xmltree',
-                            '--file', 'AndroidManifest.xml', controls_apk).decode()
-    provider = re.search(r'E: provider .*?(?=\n\s+E: |\Z)', controls_manifest, re.S)
-    if not provider or 'net.dianqk.hibreak.eink.sleepscreen' not in provider.group(0) \
-            or not all(re.search(kind + r'Permission\(0x[0-9a-f]+\)="android\.permission\.'
-                                 r'STATUS_BAR_SERVICE"', provider.group(0))
-                       for kind in ('read', 'write')):
-        raise RuntimeError('E-Ink sleep screen image provider must require STATUS_BAR_SERVICE')
+    for marker in [b'EinkSleepScreen', b'hibreak_sleep_screen', b'sleep_screen_wait']:
+        if marker in sysui_code:
+            raise RuntimeError('retired E-Ink sleep screen still in SystemUI: ' + repr(marker))
+    if b'config_einkDozeOnSleep' in framework or b'config_einkDozeOnSleep' in overlay:
+        raise RuntimeError('retired E-Ink doze-on-sleep resource retained')
+    for marker in [b'doze on sleep: component=', b'sleep_screen_wait']:
+        if marker in services_code:
+            raise RuntimeError('retired E-Ink doze-on-sleep still in services: ' + repr(marker))
+    for marker in [b'Lnet/dianqk/hibreak/eink/SleepScreenImageProvider;',
+                   b'hibreak_sleep_screen_mode', b'hibreak_sleep_screen_image']:
+        if marker in controls:
+            raise RuntimeError('retired E-Ink sleep screen setting still packaged: ' + repr(marker))
     controls_resources = resources(controls_apk)
-    for name in ['clock_1', 'clock_5', 'clock_15', 'lock_screen', 'custom', 'image_time']:
-        entry = re.search(r'resource 0x[0-9a-f]+ string/eink_sleep_' + name
-                          + r'\n(.*?)(?=\n\s*resource |\Z)', controls_resources, re.S)
-        if not entry or not all(re.search(r'^[ \t]+\(' + q + r'\) "', entry.group(1), re.M)
-                                for q in ('', 'zh-rCN')):
-            raise RuntimeError('E-Ink app sleep screen string missing: eink_sleep_' + name)
-    print('PASS: E-Ink sleep screen modes (clock refresh, lock screen, custom image provider, app strings)')
+    if 'eink_sleep' in controls_resources or 'Sleep screen' in controls_resources:
+        raise RuntimeError('retired E-Ink sleep screen strings retained')
+    print('PASS: retired E-Ink sleep page, doze-on-sleep and app setting absent')
     # mtk-volte: patched MediaTek IMS service as a platform-signed privileged system app.
     mtk = json.loads((Path(__file__).with_name('mtk-ims') / 'source.json').read_text())
     ims_apk = apk(mtk['system_apk'], 'mtk-ims.apk')

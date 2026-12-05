@@ -22,7 +22,6 @@ the phone unbootable. **Use it at your own risk.**
 | Device baseline | E-Ink waveform key, XRZ composer properties, forced GPU composition, touch and pen orientation, frontlight, the E-Ink settings app, shortcut panel and daemon | `hibreak-baseline` | [EINK-DISPLAY.md](EINK-DISPLAY.md), [PATCHES.md](PATCHES.md) |
 | E-Ink display | Hyper dithering and refresh rate, no ColorFade on sleep/wake, WebView without smooth scrolling, damage for removed or moved layers, touch-driven scroll mode, keyboard waveform | `eink-no-color-fade`, `eink-webview-flags`, `eink-composition-damage`, `eink-touch-scroll`, `eink-ime-layer-flag` | [EINK-DISPLAY.md](EINK-DISPLAY.md) |
 | Ghost cleaning | Per-app clean interval after user input, one-shot GC16 full clear from the key and tile | `xrz-anti-ghosting`, `eink-gc16-clear` | [EINK-CLEAN.md](EINK-CLEAN.md) |
-| Sleep screen | A picture, clock, lock screen or custom image stays on the panel while the screen is off | `eink-sleep-screen` | [SLEEP-SCREEN.md](SLEEP-SCREEN.md) |
 | Hardware keys | The two case keys no longer leak F1/F2 into apps; Page Up/Down actions | `hardware-keys` | [HARDWARE-KEYS.md](HARDWARE-KEYS.md) |
 | Black and white UI | Monochrome theme, opaque white surfaces, outlined containers and windows, flat Launcher | `eink-theme`, `opaque-colors`, `outlined-containers`, `flat-launcher` | [OPAQUE-UI.md](OPAQUE-UI.md), [APP-ADAPTATION.md](APP-ADAPTATION.md) |
 | Navigation and system UI | Opaque three-button bar, readable disabled text, outlined volume panel | `opaque-navigation`, `disabled-text`, `volume-outline` | [UI-FOLLOWUPS.md](UI-FOLLOWUPS.md) |
@@ -186,7 +185,7 @@ for the Pro Color. Blog index: <https://vbh.ai/blog/>
   wipe data when you change the variant.
 - The panel always uses GPU (client) composition, as the stock system does. The vendor
   composer's device-composition path is not used.
-- Android's always-on display is not supported. The E-Ink sleep screen takes its place.
+- Android's always-on display is not supported.
 - The mobile-network workarounds address MediaTek modem states seen on this phone.
   The registration refresh is an opt-in experiment.
 - App restyling covers the apps listed above. Other apps keep their own colours and

@@ -5,7 +5,7 @@ Subject: [PATCH] HiBreak Pro Color: Android 16 device/phh/treble essentials
 Ported from the validated 22.2 baseline; keep the existing kernel/vendor.
 Ship only the VNDK 31 snapshot used by the HiBreak Pro Color vendor.
 Run the XRZ composer at 120 Hz like stock 3.4.6 (persist.vendor.xrz.fps=120) and render at 40 Hz by default (config_defaultRefreshRate).
-The white default wallpaper is overlaid only where the framework ships one (nodpi, sw600dp-nodpi, sw720dp-nodpi); the five density/television copies are gone. eink.mk comment updated (the sleep screen exists now).
+The white default wallpaper is overlaid only where the framework ships one (nodpi, sw600dp-nodpi, sw720dp-nodpi); the five density/television copies are gone.
 The white wallpaper is also overlaid at hdpi, xhdpi, xxhdpi and xxxhdpi: vendor/lineage/overlay/common ships its own wallpaper at those densities, and on this 300 dpi panel its xhdpi copy was chosen over nodpi. config_wallpaperCropperPackage names com.android.wallpaper (ThemePicker); the phh value com.android.wallpaperpicker is not installed.
 ---
 

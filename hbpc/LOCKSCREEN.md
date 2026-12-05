@@ -89,7 +89,3 @@ delete/clear/confirm; incorrect PIN feedback; returning to lockscreen; fingerpri
 from lockscreen and PIN, including while an upswipe is in progress; repeated
 sleep/wake; notification, large-font, landscape and accessibility layout. The
 source/build checks cannot establish physical E-Ink refresh quality.
-
-While the screen is off, the [E-Ink sleep screen](SLEEP-SCREEN.md) covers the dozing
-keyguard; it uses the same `config_einkKeyguard` policy and leaves the static keyguard
-and PIN behavior documented here unchanged.

@@ -337,18 +337,6 @@
   },
   {
     "project": "frameworks/base",
-    "patch": "patches/hibreak/shared/frameworks_base/0025-eink-picture-sleep-screen.patch",
-    "category": "shared",
-    "feature": "eink-sleep-screen"
-  },
-  {
-    "project": "vendor/a9_services",
-    "patch": "patches/hibreak/device/vendor_a9_services/0005-sleep-screen-setting.patch",
-    "category": "device",
-    "feature": "eink-sleep-screen"
-  },
-  {
-    "project": "frameworks/base",
     "patch": "patches/hibreak/device/frameworks_base/0002-no-color-fade-property.patch",
     "category": "device",
     "feature": "eink-no-color-fade"
@@ -394,12 +382,6 @@
     "patch": "patches/hibreak/compat/frameworks_base/0001-doze-suspend-toggle-accepts-true.patch",
     "category": "compat",
     "feature": "doze-suspend-toggle"
-  },
-  {
-    "project": "device/phh/treble",
-    "patch": "patches/hibreak/defaults/device_phh_treble/0012-eink-doze-on-sleep.patch",
-    "category": "defaults",
-    "feature": "eink-sleep-screen"
   },
   {
     "project": "device/phh/treble",

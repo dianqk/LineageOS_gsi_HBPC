@@ -70,7 +70,6 @@ Each item below has a runtime switch, a `persist.debug.hibreak.*` property (sett
 | Touch scroll detection | `persist.debug.hibreak.touch_scroll` | next app switch |
 | IME layer flag (waveform 137) | `persist.debug.hibreak.ime_layer_flag` | next keyboard show |
 | E-Ink daemon as system user (`1` = back to root) | `persist.debug.hibreak.einkd_root` | from boot completion (set, then reboot) |
-| Sleep screen wait (doze on sleep, see [SLEEP-SCREEN.md](SLEEP-SCREEN.md)) | `persist.debug.hibreak.sleep_screen_wait` | reboot |
 
 ## No ColorFade on sleep/wake
 
@@ -81,7 +80,7 @@ Patches (feature `eink-no-color-fade`):
 `config_displayColorFadeDisabled=true`: screen off/on no longer takes a screenshot and
 fades it through a black cover layer. On E-Ink each such frame is a full refresh, and
 the black cover could stay on the panel as the sleep image. The display simply turns
-off with the last drawn frame (the keyguard or sleep screen).
+off with the last drawn frame (normally the keyguard).
 
 ```sh
 adb shell dumpsys display | grep mColorFadeEnabled   # false

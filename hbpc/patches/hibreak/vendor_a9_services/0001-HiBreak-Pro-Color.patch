@@ -3019,10 +3019,10 @@ index 0000000..3faa243
 +</resources>
 diff --git a/a9_accessibility_service/res/values/eink_settings_strings.xml b/a9_accessibility_service/res/values/eink_settings_strings.xml
 new file mode 100644
-index 0000000..6cba572
+index 0000000..bb30d9e
 --- /dev/null
 +++ b/a9_accessibility_service/res/values/eink_settings_strings.xml
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,74 @@
 +<resources>
 +    <string name="eink_settings">E-Ink settings</string>
 +    <string name="eink_back">Back</string>
@@ -3062,11 +3062,6 @@ index 0000000..6cba572
 +    <string name="eink_clean_frequency_help">0 uses the display default. A custom interval is saved when you release the slider.</string>
 +    <string name="eink_advanced">Advanced</string>
 +    <string name="eink_advanced_summary">Sleep behavior and service controls</string>
-+    <string name="eink_sleep_screen">Sleep screen</string>
-+    <string name="eink_sleep_lock_screen">Lock screen</string>
-+    <string name="eink_sleep_wallpaper">Wallpaper</string>
-+    <string name="eink_sleep_white">White</string>
-+    <string name="eink_sleep_screen_help">Keep the lock screen, its static wallpaper, or a white page while asleep. Unavailable or live wallpapers use white. Sleep uses a Regal refresh; waking restores the app profile. Lock timing stays unchanged.</string>
 +    <string name="eink_service">E-Ink accessibility service</string>
 +    <string name="eink_service_on">Enabled · Open accessibility settings</string>
 +    <string name="eink_service_off">Not enabled · Open accessibility settings</string>
