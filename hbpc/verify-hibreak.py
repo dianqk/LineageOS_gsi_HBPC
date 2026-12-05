@@ -827,7 +827,7 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
     for marker in [b'EinkSleepScreen', b'hibreak_sleep_screen', b'sleep_screen_wait']:
         if marker in sysui_code:
             raise RuntimeError('retired E-Ink sleep screen still in SystemUI: ' + repr(marker))
-    if b'config_einkDozeOnSleep' in framework or b'config_einkDozeOnSleep' in overlay:
+    if 'config_einkDozeOnSleep' in framework or 'config_einkDozeOnSleep' in overlay:
         raise RuntimeError('retired E-Ink doze-on-sleep resource retained')
     for marker in [b'doze on sleep: component=', b'sleep_screen_wait']:
         if marker in services_code:
