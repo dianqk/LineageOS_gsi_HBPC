@@ -3,6 +3,29 @@
 Changes of the HiBreak Pro Color port that you notice on the phone. Images are on
 [SourceForge](https://sourceforge.net/projects/lineageos-hibreakpro-color/).
 
+## v23.2-20261206
+
+Downloads: [https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261206/](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261206/)
+
+- GApps: [LineageOS-23.2-20261206-HBPC-GAPPS-EXT4-GSI.img.xz](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261206/LineageOS-23.2-20261206-HBPC-GAPPS-EXT4-GSI.img.xz/download)
+- Vanilla: [LineageOS-23.2-20261206-HBPC-VANILLA-EXT4-GSI.img.xz](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261206/LineageOS-23.2-20261206-HBPC-VANILLA-EXT4-GSI.img.xz/download)
+
+Changes since v23.2-20261031:
+
+- **November security update:** LineageOS 23.2 sources refreshed to the 2026-11-21
+  heads. The system reports Android security patch level `2026-11-01`; the stock
+  vendor firmware is unchanged.
+- **No periodic radio restarts:** the phone no longer power-cycles the cellular radio
+  while a SIM stays out of service. The optional one-shot registration refresh is
+  unchanged; see [hbpc/NRM-RECONNECT.md](hbpc/NRM-RECONNECT.md).
+- **E-Ink sleep screen removed:** the picture/clock sleep page and its E-Ink app
+  setting are gone. A short power press shows the normal static keyguard and PIN;
+  stored custom images and settings are ignored.
+- **Keyguard reaches the panel before screen off:** after a normal sleep request the
+  display is held off for 600 ms so the keyguard frame finishes on the E-Ink panel.
+  `persist.debug.hibreak.screen_off_delay` overrides the delay; `0` disables it.
+  Proximity screen-off is unchanged. See [hbpc/EINK-DISPLAY.md](hbpc/EINK-DISPLAY.md).
+
 ## v23.2-20261031
 
 Downloads: [https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261031/](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261031/)
