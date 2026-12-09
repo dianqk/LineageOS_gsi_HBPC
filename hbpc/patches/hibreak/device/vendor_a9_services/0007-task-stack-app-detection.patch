@@ -1,0 +1,295 @@
+From: HiBreak Pro Color <hibreak@localhost>
+Date: Wed, 9 Dec 2026 22:00:00 +0800
+Subject: [PATCH] device: use ActivityTaskManager for foreground app detection
+
+Replace the accessibility window-state heuristic with the authoritative
+ActivityTaskManager root-task list. Keep E-Ink Settings/SystemUI on the previous
+target, ignore PiP and other displays, and fall back to the active accessibility
+application window only if the task service is unavailable.
+---
+diff --git a/a9_accessibility_service/AndroidManifest.xml b/a9_accessibility_service/AndroidManifest.xml
+index 4a3d592f8406346212b88e592e456f6be5882b3a..c4eda7b66f945691b32b43ed3e1542a982004df7 100644
+--- a/a9_accessibility_service/AndroidManifest.xml
++++ b/a9_accessibility_service/AndroidManifest.xml
+@@ -12,6 +12,8 @@
+     <uses-permission android:name="android.permission.STATUS_BAR" />
+     <!-- Signature permission: bounded Page Up/Page Down actions, no exported injector. -->
+     <uses-permission android:name="android.permission.INJECT_EVENTS" />
++    <!-- Signature permission: authoritative foreground task detection via ActivityTaskManager. -->
++    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+ 
+     <application
+         android:allowBackup="false"
+diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt
+index a64bd0f6aad13546ea7aff7b4d290683eca924f4..93ac54a3036de0d17ea895c4f67ffd2c33964c6c 100644
+--- a/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt
++++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt
+@@ -3,19 +3,21 @@ package net.dianqk.hibreak.eink
+ import SystemSettingsManager
+ import android.accessibilityservice.AccessibilityService
+ import android.annotation.SuppressLint
++import android.app.ActivityManager
++import android.app.ActivityTaskManager
+ import android.app.KeyguardManager
++import android.app.TaskStackListener
+ import android.content.BroadcastReceiver
+-import android.content.ComponentName
+ import android.content.Context
+ import android.content.Intent
+ import android.content.IntentFilter
+ import android.content.SharedPreferences
+-import android.content.pm.PackageManager
+ import android.graphics.PixelFormat
+ import android.os.Handler
+ import android.os.Looper
+ import android.os.PowerManager
+ import android.util.Log
++import android.view.Display
+ import android.view.Gravity
+ import android.view.KeyEvent
+ import android.view.MotionEvent
+@@ -41,6 +43,24 @@ class A9AccessibilityService : AccessibilityService(),
+     private lateinit var displaySettingsManager: DisplaySettingsManager
+ 
+     private var isScreenOn = true
++    private var taskStackRegistered = false
++    private var foregroundFallbackLogged = false
++    private val syncForegroundRunnable = Runnable { syncForegroundAppNow() }
++
++    private val taskStackListener = object : TaskStackListener() {
++        override fun onTaskStackChanged() = scheduleForegroundSync()
++        override fun onTaskMovedToFront(taskInfo: ActivityManager.RunningTaskInfo) =
++            scheduleForegroundSync()
++        override fun onTaskFocusChanged(taskId: Int, focused: Boolean) = scheduleForegroundSync()
++        override fun onTaskRemoved(taskId: Int) = scheduleForegroundSync()
++        override fun onActivityPinned(
++            packageName: String,
++            userId: Int,
++            taskId: Int,
++            rootTaskId: Int,
++        ) = scheduleForegroundSync()
++        override fun onActivityUnpinned() = scheduleForegroundSync()
++    }
+ 
+     private val receiver: BroadcastReceiver = object : BroadcastReceiver() {
+         override fun onReceive(context: Context, intent: Intent) {
+@@ -51,10 +71,11 @@ class A9AccessibilityService : AccessibilityService(),
+                     updateScreenState()
+                     brightnessManager.turnOffBrightness()
+                 }
+-                Intent.ACTION_SCREEN_ON -> {
++                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                     isScreenOn = true
+                     updateScreenState()
+                     brightnessManager.applyBrightness()
++                    scheduleForegroundSync()
+                 }
+             }
+         }
+@@ -81,6 +102,7 @@ class A9AccessibilityService : AccessibilityService(),
+         val filterScreen = IntentFilter()
+         filterScreen.addAction(Intent.ACTION_SCREEN_ON)
+         filterScreen.addAction(Intent.ACTION_SCREEN_OFF)
++        filterScreen.addAction(Intent.ACTION_USER_PRESENT)
+         registerReceiver(receiver, filterScreen)
+     }
+ 
+@@ -194,6 +216,7 @@ class A9AccessibilityService : AccessibilityService(),
+ 
+     @SuppressLint("ClickableViewAccessibility")
+     fun openFloatingMenu() {
++        syncForegroundAppNow()
+         menuBinding?.let {
+             if (it.root.visibility == View.VISIBLE) it.close()
+             else { it.root.visibility = View.VISIBLE; it.updateTarget(refreshModeManager) }
+@@ -265,16 +288,34 @@ class A9AccessibilityService : AccessibilityService(),
+         commandRunner.onDestroy()
+         sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
+         unregisterReceiver(receiver)
++        if (taskStackRegistered) {
++            try {
++                ActivityTaskManager.getService().unregisterTaskStackListener(taskStackListener)
++            } catch (e: Exception) {
++                Log.w("A9Service", "Unable to unregister task stack listener", e)
++            }
++            taskStackRegistered = false
++        }
+         super.onDestroy()
+     }
+ 
+     override fun onServiceConnected() {
+         super.onServiceConnected()
++        if (!taskStackRegistered) {
++            try {
++                ActivityTaskManager.getService().registerTaskStackListener(taskStackListener)
++                taskStackRegistered = true
++            } catch (e: Exception) {
++                Log.w("A9Service", "Unable to register task stack listener", e)
++            }
++        }
+         updateScreenState()
+         brightnessManager.start()
++        syncForegroundAppNow()
+         Log.d("A9Service", "Service connected - applying all settings")
+-        
++
+         handler.postDelayed({
++            if (refreshModeManager.currentAppId.isEmpty()) syncForegroundAppNow()
+             refreshModeManager.applyMode()
+             Log.d("A9Service", "Applied refresh waveform: ${refreshModeManager.currentWaveform}")
+             
+@@ -295,20 +336,7 @@ class A9AccessibilityService : AccessibilityService(),
+         when (event.eventType) {
+             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                 updateScreenState()
+-                // Keyguard windows must not replace the remembered foreground app.
+-                if (!isScreenOn || getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+-                val pkgName = event.packageName?.toString() ?: return
+-                val clsName = event.className?.toString() ?: return
+-                if (pkgName != packageName && pkgName != SYSTEM_UI_PACKAGE) {
+-                    val componentName = ComponentName(pkgName, clsName)
+-                    try {
+-                        packageManager.getActivityInfo(componentName, 0)
+-                        refreshModeManager.onAppChange(pkgName)
+-                        displaySettingsManager.onAppChange(pkgName)
+-                        menuBinding.updateTarget(refreshModeManager)
+-                    } catch (_: PackageManager.NameNotFoundException) {
+-                    }
+-                }
++                scheduleForegroundSync()
+             }
+ 
+             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
+@@ -342,6 +370,63 @@ class A9AccessibilityService : AccessibilityService(),
+         }
+     }
+ 
++    private fun scheduleForegroundSync() {
++        handler.removeCallbacks(syncForegroundRunnable)
++        handler.post(syncForegroundRunnable)
++    }
++
++    private fun syncForegroundAppNow() {
++        updateScreenState()
++        if (!isScreenOn || getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
++        when (val resolution = queryForegroundResolution()) {
++            is ForegroundResolution.Select -> {
++                val packageName = resolution.packageName
++                refreshModeManager.onAppChange(packageName)
++                displaySettingsManager.onAppChange(packageName)
++                menuBinding.updateTarget(refreshModeManager)
++            }
++            ForegroundResolution.KeepCurrent, ForegroundResolution.Unknown -> Unit
++        }
++    }
++
++    private fun queryForegroundResolution(): ForegroundResolution {
++        try {
++            val tasks = ActivityTaskManager.getService()
++                .getAllRootTaskInfosOnDisplay(Display.DEFAULT_DISPLAY)
++            val snapshots = tasks.map { info ->
++                RootTaskSnapshot(
++                    displayId = info.displayId,
++                    visible = info.visible,
++                    isFocused = info.isFocused,
++                    windowingMode = info.windowingMode,
++                    position = info.position,
++                    packageName = info.topActivity?.packageName?.takeIf { it.isNotEmpty() }
++                        ?: info.realActivity?.packageName?.takeIf { it.isNotEmpty() }
++                        ?: info.baseActivity?.packageName?.takeIf { it.isNotEmpty() },
++                )
++            }
++            return ForegroundAppResolver.resolve(snapshots, packageName, SYSTEM_UI_PACKAGE)
++        } catch (e: Exception) {
++            if (!foregroundFallbackLogged) {
++                foregroundFallbackLogged = true
++                Log.w("A9Service", "ActivityTaskManager unavailable; using accessibility windows", e)
++            }
++        }
++        val active = windows.firstOrNull {
++            it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
++                it.displayId == Display.DEFAULT_DISPLAY &&
++                (it.isActive || it.isFocused) &&
++                !it.isInPictureInPictureMode
++        }
++        val foreground = active?.root?.packageName?.toString()
++        if (foreground.isNullOrEmpty()) return ForegroundResolution.Unknown
++        return if (foreground == packageName || foreground == SYSTEM_UI_PACKAGE) {
++            ForegroundResolution.KeepCurrent
++        } else {
++            ForegroundResolution.Select(foreground)
++        }
++    }
++
+     companion object {
+         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
+     }
+diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/ForegroundAppResolver.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ForegroundAppResolver.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..151662ccd1094df2caceccb612dac89fe2a0508f
+--- /dev/null
++++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ForegroundAppResolver.kt
+@@ -0,0 +1,63 @@
++package net.dianqk.hibreak.eink
++
++/**
++ * One visible root task on the default display, reduced to the fields needed to
++ * choose the foreground app. This is deliberately Android-free so the resolver
++ * can be unit-tested on the host.
++ */
++data class RootTaskSnapshot(
++    val displayId: Int,
++    val visible: Boolean,
++    val isFocused: Boolean,
++    val windowingMode: Int,
++    val position: Int,
++    val packageName: String?,
++)
++
++sealed class ForegroundResolution {
++    data class Select(val packageName: String) : ForegroundResolution()
++    object KeepCurrent : ForegroundResolution()
++    object Unknown : ForegroundResolution()
++}
++
++/**
++ * Chooses the foreground package from the root-task list returned by
++ * ActivityTaskManager. Constants mirror Display.DEFAULT_DISPLAY and
++ * WindowConfiguration.WINDOWING_MODE_PINNED without depending on Android.
++ *
++ * Rules, in order:
++ * 1. only the default display;
++ * 2. only visible tasks;
++ * 3. never let a picture-in-picture task cover the fullscreen app below it;
++ * 4. only tasks with a package name;
++ * 5. prefer the focused task, otherwise the highest position (top of the Z order);
++ * 6. E-Ink Settings and SystemUI keep the previous target instead of falling through
++ *    to a background task.
++ */
++object ForegroundAppResolver {
++    const val DEFAULT_DISPLAY = 0
++    const val WINDOWING_MODE_PINNED = 2
++
++    fun resolve(
++        tasks: List<RootTaskSnapshot>,
++        ownPackage: String,
++        systemUiPackage: String,
++    ): ForegroundResolution {
++        val candidates = tasks.filter {
++            it.displayId == DEFAULT_DISPLAY &&
++                it.visible &&
++                it.windowingMode != WINDOWING_MODE_PINNED &&
++                !it.packageName.isNullOrEmpty()
++        }
++        if (candidates.isEmpty()) return ForegroundResolution.Unknown
++        val top = candidates.firstOrNull { it.isFocused }
++            ?: candidates.maxByOrNull { it.position }
++            ?: return ForegroundResolution.Unknown
++        val packageName = top.packageName ?: return ForegroundResolution.Unknown
++        return if (packageName == ownPackage || packageName == systemUiPackage) {
++            ForegroundResolution.KeepCurrent
++        } else {
++            ForegroundResolution.Select(packageName)
++        }
++    }
++}

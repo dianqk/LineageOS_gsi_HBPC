@@ -56,6 +56,25 @@ Fast. Hyper remains a manual waveform choice. Apps that had the old Video scene
 
 Revert: restore the previous values in the patches above.
 
+## Foreground app detection
+
+Patch: [`device/vendor_a9_services/0007-task-stack-app-detection.patch`](patches/hibreak/device/vendor_a9_services/0007-task-stack-app-detection.patch).
+
+The E-Ink app resolves the per-app target from `ActivityTaskManager`'s display-0 root
+tasks instead of the package name carried by accessibility window-state events. A
+`TaskStackListener` triggers one coalesced main-thread query; the resolver ignores
+invisible tasks, picture-in-picture, other displays and empty packages, prefers the
+focused task and otherwise the highest Z-order position. E-Ink Settings and SystemUI
+keep the previous target instead of falling through to a background task. If the task
+service is unavailable, it falls back to the active application accessibility window.
+The service holds the signature `MANAGE_ACTIVITY_TASKS` permission; no framework or
+SELinux change is needed.
+
+```sh
+adb shell dumpsys package net.dianqk.hibreak.eink | grep MANAGE_ACTIVITY_TASKS
+adb logcat -s A9Service   # only a one-time fallback warning if the task service is unavailable
+```
+
 ## Kill switches
 
 Each item below has a runtime switch, a `persist.debug.hibreak.*` property (settable with

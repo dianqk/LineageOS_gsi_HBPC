@@ -719,6 +719,13 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
         raise RuntimeError('E-Ink settings application ID mismatch')
     if b'package="net.dianqk.hibreak.eink"' not in read('/system/etc/permissions/privapp-permissions-hibreak-eink.xml'):
         raise RuntimeError('E-Ink settings privileged permission package mismatch')
+    if 'android.permission.MANAGE_ACTIVITY_TASKS' not in badging:
+        raise RuntimeError('E-Ink service lacks MANAGE_ACTIVITY_TASKS')
+    for token in [b'Lnet/dianqk/hibreak/eink/ForegroundAppResolver;',
+                  b'registerTaskStackListener', b'getAllRootTaskInfosOnDisplay']:
+        if token not in controls:
+            raise RuntimeError('ActivityTaskManager foreground detection missing: ' + repr(token))
+    print('PASS: ActivityTaskManager foreground app detection')
     for requirement in [r"^(?:minSdkVersion|sdkVersion):'35'$", r"^targetSdkVersion:'35'$"]:
         if not re.search(requirement, badging, re.MULTILINE):
             raise RuntimeError('E-Ink settings SDK mismatch: ' + requirement)
