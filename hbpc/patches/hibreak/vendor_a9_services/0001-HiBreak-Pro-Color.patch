@@ -12,10 +12,10 @@ Scene taps coalesce: RefreshModeManager and DisplaySettingsManager post one prof
 Unused code removed: daemon commands no client sends (display, b/s/p, mode<N>, br_co/br_wm; frontlight writes are capped at 220 like the client), the allow_custom_broadcast receiver and its setting, unused Commands constants, WaveformMode.command and RefreshModeManager helpers (changeDither, applyWaveform, waveformFor, currentDither), ColorProgressPreference, Utils.kt, dead SDK checks and the close_status_bar branch, about 40 unused drawables, two layouts, colors.xml, unused arrays and strings (en, zh), the backup rules, ota.json and the unwired sepolicy directory; README keeps the licensing. DisplayScene uses the DisplayProfilePreferences keys. zh: Toggle Night Light is 切换夜间光效 (it toggles Night Light).
 Frontlight Day/Night: the selected scene is inverted (black fill, white text) instead of a thicker stroke, and both buttons use the same whole-pixel edge (round(density), 2px at 300dpi); the unselected button's 1px (dp(1) truncated) edge could disappear. The waveform/dither segmented choices use the same whole-pixel edge.
 Frontlight Day/Night and the panel segmented choices no longer align text baselines: the selected label's check mark falls back to Noto Sans Symbols (taller ascent than Roboto), so baseline alignment moved the unselected button 2px down and the group clipped its bottom edge. The Day/Night buttons also match the group height.
+Hand the kernel eink_debug controls to the system user and mirror auto-clean to clean_a2.
 ---
-
 diff --git a/README.md b/README.md
-index 28c4258..6fe082a 100644
+index 28c42588d63d1b1f391838dc250a8a8205e368da..6fe082a99ee41fbea314fc230d8216b66c3cc854 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,29 +1,13 @@
@@ -57,7 +57,7 @@ index 28c4258..6fe082a 100644
  ## Licensing
  
 diff --git a/a9_accessibility_service/Android.bp b/a9_accessibility_service/Android.bp
-index 8fc0bdc..c006e49 100644
+index 8fc0bdc8c17ca096315f8ade3122c16ffea17529..c006e49662048dbd81056b50b40e0c09e8025581 100644
 --- a/a9_accessibility_service/Android.bp
 +++ b/a9_accessibility_service/Android.bp
 @@ -3,6 +3,8 @@ android_app {
@@ -89,7 +89,7 @@ index 8fc0bdc..c006e49 100644
  }
 \ No newline at end of file
 diff --git a/a9_accessibility_service/AndroidManifest.xml b/a9_accessibility_service/AndroidManifest.xml
-index 0fa6745..9a09e0b 100644
+index 0fa6745350a63c6e71406ecbf69f047d3b929d70..9a09e0b3f949891f45cf862143bf64c2dfd43073 100644
 --- a/a9_accessibility_service/AndroidManifest.xml
 +++ b/a9_accessibility_service/AndroidManifest.xml
 @@ -1,26 +1,18 @@
@@ -162,7 +162,7 @@ index 0fa6745..9a09e0b 100644
 \ No newline at end of file
 +</manifest>
 diff --git a/a9_accessibility_service/privapp-permissions-accessibility.xml b/a9_accessibility_service/privapp-permissions-accessibility.xml
-index 7770cdb..3d28a7f 100644
+index 7770cdbfd9afac87544e79ef3986ab5d76963591..3d28a7f01e85122ded772e5b1dee0ae329a4b21f 100644
 --- a/a9_accessibility_service/privapp-permissions-accessibility.xml
 +++ b/a9_accessibility_service/privapp-permissions-accessibility.xml
 @@ -1,10 +1,10 @@
@@ -182,7 +182,7 @@ index 7770cdb..3d28a7f 100644
 +</permissions>
 diff --git a/a9_accessibility_service/res/color/eink_button_background.xml b/a9_accessibility_service/res/color/eink_button_background.xml
 new file mode 100644
-index 0000000..2ec5ab4
+index 0000000000000000000000000000000000000000..2ec5ab4d47ddf1b20b680124a7db747408403738
 --- /dev/null
 +++ b/a9_accessibility_service/res/color/eink_button_background.xml
 @@ -0,0 +1,5 @@
@@ -193,7 +193,7 @@ index 0000000..2ec5ab4
 +</selector>
 diff --git a/a9_accessibility_service/res/color/eink_button_text.xml b/a9_accessibility_service/res/color/eink_button_text.xml
 new file mode 100644
-index 0000000..8293963
+index 0000000000000000000000000000000000000000..8293963c1f52f034f28599721495810a41258828
 --- /dev/null
 +++ b/a9_accessibility_service/res/color/eink_button_text.xml
 @@ -0,0 +1,4 @@
@@ -203,7 +203,7 @@ index 0000000..8293963
 +</selector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_airplanemode_active_24.xml b/a9_accessibility_service/res/drawable/baseline_airplanemode_active_24.xml
 deleted file mode 100644
-index 81fe502..0000000
+index 81fe5026b1fcf2970375050e43f59cbf4f5729c6..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_airplanemode_active_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -214,7 +214,7 @@ index 81fe502..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_0_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_0_bar_24.xml
 deleted file mode 100644
-index 2d89083..0000000
+index 2d89083f5f15d8f9f01676f662c7d1e050eb7c19..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_0_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -229,7 +229,7 @@ index 2d89083..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_1_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_1_bar_24.xml
 deleted file mode 100644
-index e41a34e..0000000
+index e41a34efa9b9ec322a043d69176ed436b82e494b..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_1_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -243,7 +243,7 @@ index e41a34e..0000000
 -</rotate>
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_2_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_2_bar_24.xml
 deleted file mode 100644
-index 1b7562b..0000000
+index 1b7562b4296a7f538bff665e56cbe80a98d7a2ba..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_2_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -257,7 +257,7 @@ index 1b7562b..0000000
 -</rotate>
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_3_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_3_bar_24.xml
 deleted file mode 100644
-index 4bc0717..0000000
+index 4bc0717d93d54633d272821548e4285c9a772b75..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_3_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -272,7 +272,7 @@ index 4bc0717..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_4_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_4_bar_24.xml
 deleted file mode 100644
-index cf62f6a..0000000
+index cf62f6a0e6053e8b35df0fe35854efa9b4473872..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_4_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -287,7 +287,7 @@ index cf62f6a..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_5_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_5_bar_24.xml
 deleted file mode 100644
-index 879fcb6..0000000
+index 879fcb6429b082d40ec7211076a4f9c9c4cddbc5..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_5_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -302,7 +302,7 @@ index 879fcb6..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_6_bar_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_6_bar_24.xml
 deleted file mode 100644
-index dd18c5e..0000000
+index dd18c5e138c21534f4b82d6d9a455d420452e106..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_6_bar_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -317,7 +317,7 @@ index dd18c5e..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_charging_full_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_charging_full_24.xml
 deleted file mode 100644
-index cbb93e9..0000000
+index cbb93e9c7149d0ac2776ee58992294a29cf6f673..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_charging_full_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -332,7 +332,7 @@ index cbb93e9..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_battery_full_24.xml b/a9_accessibility_service/res/drawable/baseline_battery_full_24.xml
 deleted file mode 100644
-index f80250a..0000000
+index f80250a87e2e546e85e941f2f79b59d0f33d40f9..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_battery_full_24.xml
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -347,7 +347,7 @@ index f80250a..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/baseline_book_24.xml b/a9_accessibility_service/res/drawable/baseline_book_24.xml
 deleted file mode 100644
-index 10d9f76..0000000
+index 10d9f76b50e755fc6fba8cbf882ff0a7aa87a106..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_book_24.xml
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -364,7 +364,7 @@ index 10d9f76..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_book_closed_24.xml b/a9_accessibility_service/res/drawable/baseline_book_closed_24.xml
 deleted file mode 100644
-index 795667b..0000000
+index 795667b8e9e69fbcd45a4f13fe42007f7eec88aa..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_book_closed_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -375,7 +375,7 @@ index 795667b..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_brightness_high_24.xml b/a9_accessibility_service/res/drawable/baseline_brightness_high_24.xml
 deleted file mode 100644
-index dc94884..0000000
+index dc94884af016e85b7dca448f6850fac5bc55f07b..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_brightness_high_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -386,7 +386,7 @@ index dc94884..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_brightness_high_24_dark.xml b/a9_accessibility_service/res/drawable/baseline_brightness_high_24_dark.xml
 deleted file mode 100644
-index ab9995a..0000000
+index ab9995a6f90df247c72c76622dc873412a15ec6d..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_brightness_high_24_dark.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -397,7 +397,7 @@ index ab9995a..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_do_not_disturb_24.xml b/a9_accessibility_service/res/drawable/baseline_do_not_disturb_24.xml
 deleted file mode 100644
-index 51159cc..0000000
+index 51159cc4cf7dd10c96663fb0646e51b54470d7d3..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_do_not_disturb_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -408,7 +408,7 @@ index 51159cc..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_moon_24.xml b/a9_accessibility_service/res/drawable/baseline_moon_24.xml
 deleted file mode 100644
-index 0ef5fac..0000000
+index 0ef5facb5e455e5d4907f0c9d15fa71a7d898e38..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_moon_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -419,7 +419,7 @@ index 0ef5fac..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_moon_24_white.xml b/a9_accessibility_service/res/drawable/baseline_moon_24_white.xml
 deleted file mode 100644
-index 131e12b..0000000
+index 131e12baa418452ddec9812c399b38d280800085..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_moon_24_white.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -430,7 +430,7 @@ index 131e12b..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_music_note_24.xml b/a9_accessibility_service/res/drawable/baseline_music_note_24.xml
 deleted file mode 100644
-index 96942ff..0000000
+index 96942ff440886a032b143eeceb9e31242cafd660..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_music_note_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -441,7 +441,7 @@ index 96942ff..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/baseline_network_wifi_24.xml b/a9_accessibility_service/res/drawable/baseline_network_wifi_24.xml
 deleted file mode 100644
-index e5795b3..0000000
+index e5795b34f71c038fb2f24099ac77334720bc78a5..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/baseline_network_wifi_24.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -452,7 +452,7 @@ index e5795b3..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/black_bishop.xml b/a9_accessibility_service/res/drawable/black_bishop.xml
 deleted file mode 100644
-index b5ca8b7..0000000
+index b5ca8b7f620d9b499e377627b578ac94bc5464cf..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/black_bishop.xml
 +++ /dev/null
 @@ -1,38 +0,0 @@
@@ -496,7 +496,7 @@ index b5ca8b7..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/black_king.xml b/a9_accessibility_service/res/drawable/black_king.xml
 deleted file mode 100644
-index bbeb605..0000000
+index bbeb605f12ebc205cdbdd17e28e604210c19d195..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/black_king.xml
 +++ /dev/null
 @@ -1,54 +0,0 @@
@@ -556,7 +556,7 @@ index bbeb605..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/black_knight.xml b/a9_accessibility_service/res/drawable/black_knight.xml
 deleted file mode 100644
-index e9ac33e..0000000
+index e9ac33e6a634be4fdf2b8d5d64935a6f56095608..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/black_knight.xml
 +++ /dev/null
 @@ -1,46 +0,0 @@
@@ -608,7 +608,7 @@ index e9ac33e..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/black_pawn.xml b/a9_accessibility_service/res/drawable/black_pawn.xml
 deleted file mode 100644
-index 993b01f..0000000
+index 993b01f05862f534cad4b553d5d1b7038f84346c..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/black_pawn.xml
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -628,7 +628,7 @@ index 993b01f..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/black_queen.xml b/a9_accessibility_service/res/drawable/black_queen.xml
 deleted file mode 100644
-index bddfc72..0000000
+index bddfc72da188ec44dd78a279a1fe60d71f5ee130..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/black_queen.xml
 +++ /dev/null
 @@ -1,104 +0,0 @@
@@ -738,7 +738,7 @@ index bddfc72..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/black_rook.xml b/a9_accessibility_service/res/drawable/black_rook.xml
 deleted file mode 100644
-index f0ae380..0000000
+index f0ae3801ea961036dc794eb81ee216abb2c6e24d..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/black_rook.xml
 +++ /dev/null
 @@ -1,94 +0,0 @@
@@ -838,7 +838,7 @@ index f0ae380..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/color_gradient.xml b/a9_accessibility_service/res/drawable/color_gradient.xml
 deleted file mode 100644
-index a866185..0000000
+index a866185a50019d0137fb6d011dc508511965946e..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/color_gradient.xml
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -855,7 +855,7 @@ index a866185..0000000
 -</layer-list>
 diff --git a/a9_accessibility_service/res/drawable/drawable_border_normal.xml b/a9_accessibility_service/res/drawable/drawable_border_normal.xml
 deleted file mode 100644
-index a1f66d7..0000000
+index a1f66d7ae1e39e7f5c4ae1f8ba375ecdd8179dc9..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/drawable_border_normal.xml
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -876,7 +876,7 @@ index a1f66d7..0000000
 -</layer-list>
 diff --git a/a9_accessibility_service/res/drawable/drawable_border_pressed.xml b/a9_accessibility_service/res/drawable/drawable_border_pressed.xml
 deleted file mode 100644
-index 3f45449..0000000
+index 3f4544923d0359b17b16d67df9c83709bcb8c9ba..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/drawable_border_pressed.xml
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -892,7 +892,7 @@ index 3f45449..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/eink_back.xml b/a9_accessibility_service/res/drawable/eink_back.xml
 new file mode 100644
-index 0000000..d5b5d83
+index 0000000000000000000000000000000000000000..d5b5d83cc1f4d9aa5eda8a8346e824241557621b
 --- /dev/null
 +++ b/a9_accessibility_service/res/drawable/eink_back.xml
 @@ -0,0 +1,3 @@
@@ -901,7 +901,7 @@ index 0000000..d5b5d83
 +</vector>
 diff --git a/a9_accessibility_service/res/drawable/eink_close.xml b/a9_accessibility_service/res/drawable/eink_close.xml
 new file mode 100644
-index 0000000..b784ca8
+index 0000000000000000000000000000000000000000..b784ca8495fb810204ae352281d4236c4e1d6e06
 --- /dev/null
 +++ b/a9_accessibility_service/res/drawable/eink_close.xml
 @@ -0,0 +1,3 @@
@@ -910,7 +910,7 @@ index 0000000..b784ca8
 +</vector>
 diff --git a/a9_accessibility_service/res/drawable/eink_panel.xml b/a9_accessibility_service/res/drawable/eink_panel.xml
 new file mode 100644
-index 0000000..7b2f289
+index 0000000000000000000000000000000000000000..7b2f2893ec51c67c632174f68aa396a16ac9207f
 --- /dev/null
 +++ b/a9_accessibility_service/res/drawable/eink_panel.xml
 @@ -0,0 +1,5 @@
@@ -921,7 +921,7 @@ index 0000000..7b2f289
 +</shape>
 diff --git a/a9_accessibility_service/res/drawable/eink_panel_outline.xml b/a9_accessibility_service/res/drawable/eink_panel_outline.xml
 new file mode 100644
-index 0000000..7c94b1c
+index 0000000000000000000000000000000000000000..7c94b1cdf34756d92c71c4705dea39116a91720d
 --- /dev/null
 +++ b/a9_accessibility_service/res/drawable/eink_panel_outline.xml
 @@ -0,0 +1,5 @@
@@ -932,7 +932,7 @@ index 0000000..7c94b1c
 +</shape>
 diff --git a/a9_accessibility_service/res/drawable/eink_row.xml b/a9_accessibility_service/res/drawable/eink_row.xml
 new file mode 100644
-index 0000000..416947e
+index 0000000000000000000000000000000000000000..416947eee67d9c8e189d509a661041ee4fead2d1
 --- /dev/null
 +++ b/a9_accessibility_service/res/drawable/eink_row.xml
 @@ -0,0 +1,5 @@
@@ -943,7 +943,7 @@ index 0000000..416947e
 +</selector>
 diff --git a/a9_accessibility_service/res/drawable/empty_music_box.xml b/a9_accessibility_service/res/drawable/empty_music_box.xml
 deleted file mode 100644
-index c7182e8..0000000
+index c7182e8c08c5ded676a2b9ad32e56b3e21f3c20e..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/empty_music_box.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -953,7 +953,7 @@ index c7182e8..0000000
 -    <item android:drawable="@drawable/baseline_music_note_24" android:top="8dp" android:bottom="8dp" android:left="8dp" android:right="8dp" />
 -</layer-list>
 diff --git a/a9_accessibility_service/res/drawable/ic_launcher_background.xml b/a9_accessibility_service/res/drawable/ic_launcher_background.xml
-index 07d5da9..3b8ce7b 100644
+index 07d5da9cbf141911847041df5d7b87f0dd5ef9d4..3b8ce7b82ff51c9ac60791bd4e783bfc5c7655c0 100644
 --- a/a9_accessibility_service/res/drawable/ic_launcher_background.xml
 +++ b/a9_accessibility_service/res/drawable/ic_launcher_background.xml
 @@ -1,170 +1,4 @@
@@ -1131,7 +1131,7 @@ index 07d5da9..3b8ce7b 100644
 +    <solid android:color="#FFFFFF" />
 +</shape>
 diff --git a/a9_accessibility_service/res/drawable/ic_launcher_foreground.xml b/a9_accessibility_service/res/drawable/ic_launcher_foreground.xml
-index 2b068d1..924584c 100644
+index 2b068d11462a4b96669193de13a711a3a36220a0..924584c6a617c33361ecd47123436ef0314560de 100644
 --- a/a9_accessibility_service/res/drawable/ic_launcher_foreground.xml
 +++ b/a9_accessibility_service/res/drawable/ic_launcher_foreground.xml
 @@ -1,30 +1,16 @@
@@ -1183,7 +1183,7 @@ index 2b068d1..924584c 100644
 +</vector>
 diff --git a/a9_accessibility_service/res/drawable/ic_launcher_monochrome.xml b/a9_accessibility_service/res/drawable/ic_launcher_monochrome.xml
 new file mode 100644
-index 0000000..b8e8a17
+index 0000000000000000000000000000000000000000..b8e8a1705636e14590a3df575b16d5220bd4ccdf
 --- /dev/null
 +++ b/a9_accessibility_service/res/drawable/ic_launcher_monochrome.xml
 @@ -0,0 +1,16 @@
@@ -1205,7 +1205,7 @@ index 0000000..b8e8a17
 +</vector>
 diff --git a/a9_accessibility_service/res/drawable/inset_border_drawable.xml b/a9_accessibility_service/res/drawable/inset_border_drawable.xml
 deleted file mode 100644
-index 5581aaf..0000000
+index 5581aaf659823c45045cedc004882019c1f06e4a..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/inset_border_drawable.xml
 +++ /dev/null
 @@ -1,10 +0,0 @@
@@ -1222,7 +1222,7 @@ index 5581aaf..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/rounded_background.xml b/a9_accessibility_service/res/drawable/rounded_background.xml
 deleted file mode 100644
-index 2782abb..0000000
+index 2782abb464d14b9a481b96c363a5cfe8a149b041..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/rounded_background.xml
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -1239,7 +1239,7 @@ index 2782abb..0000000
 -</shape>
 diff --git a/a9_accessibility_service/res/drawable/switch_thumb_selector.xml b/a9_accessibility_service/res/drawable/switch_thumb_selector.xml
 deleted file mode 100644
-index 408e7ab..0000000
+index 408e7abccb33eb849d651665fc1e450eaec15808..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/switch_thumb_selector.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -1250,7 +1250,7 @@ index 408e7ab..0000000
 -</selector>
 diff --git a/a9_accessibility_service/res/drawable/switch_track_selector.xml b/a9_accessibility_service/res/drawable/switch_track_selector.xml
 deleted file mode 100644
-index 26bf969..0000000
+index 26bf96951a2f6261f98e2d6af91aabcda6a3c883..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/switch_track_selector.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -1262,7 +1262,7 @@ index 26bf969..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/thumb_day.xml b/a9_accessibility_service/res/drawable/thumb_day.xml
 deleted file mode 100644
-index b1bc396..0000000
+index b1bc3967134c17abe0742012731b732c9b4ba82f..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/thumb_day.xml
 +++ /dev/null
 @@ -1,12 +0,0 @@
@@ -1280,7 +1280,7 @@ index b1bc396..0000000
 -</layer-list>
 diff --git a/a9_accessibility_service/res/drawable/thumb_night.xml b/a9_accessibility_service/res/drawable/thumb_night.xml
 deleted file mode 100644
-index 3896131..0000000
+index 3896131269a79ea7aa233485fd2b39260973eeb6..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/thumb_night.xml
 +++ /dev/null
 @@ -1,13 +0,0 @@
@@ -1299,7 +1299,7 @@ index 3896131..0000000
 -</layer-list>
 diff --git a/a9_accessibility_service/res/drawable/track_day.xml b/a9_accessibility_service/res/drawable/track_day.xml
 deleted file mode 100644
-index 5f8dfb5..0000000
+index 5f8dfb53d513478f99f500519ae2e0e9abbb15fb..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/track_day.xml
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -1320,7 +1320,7 @@ index 5f8dfb5..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/track_night.xml b/a9_accessibility_service/res/drawable/track_night.xml
 deleted file mode 100644
-index 7c087db..0000000
+index 7c087db65710284e1043ae2704ff4c35244d145f..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/track_night.xml
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -1334,7 +1334,7 @@ index 7c087db..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/drawable/white_bishop.xml b/a9_accessibility_service/res/drawable/white_bishop.xml
 deleted file mode 100644
-index 14f5dd0..0000000
+index 14f5dd0eee92378d203a5729e2a6a6f3e7c9b248..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/white_bishop.xml
 +++ /dev/null
 @@ -1,38 +0,0 @@
@@ -1378,7 +1378,7 @@ index 14f5dd0..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/white_king.xml b/a9_accessibility_service/res/drawable/white_king.xml
 deleted file mode 100644
-index e021772..0000000
+index e02177295d940e8d38fb9cbe6972a5b1abf45f6f..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/white_king.xml
 +++ /dev/null
 @@ -1,38 +0,0 @@
@@ -1422,7 +1422,7 @@ index e021772..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/white_knight.xml b/a9_accessibility_service/res/drawable/white_knight.xml
 deleted file mode 100644
-index 4e7a006..0000000
+index 4e7a006e8db56f63c0a9294540c4cb3499bf8034..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/white_knight.xml
 +++ /dev/null
 @@ -1,38 +0,0 @@
@@ -1466,7 +1466,7 @@ index 4e7a006..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/white_pawn.xml b/a9_accessibility_service/res/drawable/white_pawn.xml
 deleted file mode 100644
-index 73b3f45..0000000
+index 73b3f454b302936a575e3bbd6d22fd870f57dcc3..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/white_pawn.xml
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -1486,7 +1486,7 @@ index 73b3f45..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/white_queen.xml b/a9_accessibility_service/res/drawable/white_queen.xml
 deleted file mode 100644
-index 99c2715..0000000
+index 99c2715791c039f599ce80527ad9284d07ac0932..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/white_queen.xml
 +++ /dev/null
 @@ -1,60 +0,0 @@
@@ -1552,7 +1552,7 @@ index 99c2715..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/drawable/white_rook.xml b/a9_accessibility_service/res/drawable/white_rook.xml
 deleted file mode 100644
-index df991b8..0000000
+index df991b8813b102c0dc0eb62a15ec8c949ff96004..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/drawable/white_rook.xml
 +++ /dev/null
 @@ -1,62 +0,0 @@
@@ -1620,7 +1620,7 @@ index df991b8..0000000
 -</vector>
 diff --git a/a9_accessibility_service/res/layout/battery_indicator_view.xml b/a9_accessibility_service/res/layout/battery_indicator_view.xml
 deleted file mode 100644
-index ef96fb5..0000000
+index ef96fb590f644caa3490b5712415386ad180afa4..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/layout/battery_indicator_view.xml
 +++ /dev/null
 @@ -1,61 +0,0 @@
@@ -1687,7 +1687,7 @@ index ef96fb5..0000000
 -</LinearLayout>
 diff --git a/a9_accessibility_service/res/layout/floating_menu_layout.xml b/a9_accessibility_service/res/layout/floating_menu_layout.xml
 deleted file mode 100644
-index a83cec7..0000000
+index a83cec7f082c5dee74ea3c4f0c4e8480ec9fd881..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/layout/floating_menu_layout.xml
 +++ /dev/null
 @@ -1,187 +0,0 @@
@@ -1880,7 +1880,7 @@ index a83cec7..0000000
 -</LinearLayout>
 diff --git a/a9_accessibility_service/res/layout/music_view.xml b/a9_accessibility_service/res/layout/music_view.xml
 deleted file mode 100644
-index 8c4d015..0000000
+index 8c4d01550e9b5ac52ffeba4c853bf353d1502d84..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/layout/music_view.xml
 +++ /dev/null
 @@ -1,46 +0,0 @@
@@ -1932,7 +1932,7 @@ index 8c4d015..0000000
 -</merge>
 diff --git a/a9_accessibility_service/res/layout/settings_activity.xml b/a9_accessibility_service/res/layout/settings_activity.xml
 deleted file mode 100644
-index de6591a..0000000
+index de6591a202392bdd6cc1c5f91aa736a65737afdd..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/layout/settings_activity.xml
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -1947,7 +1947,7 @@ index de6591a..0000000
 -</LinearLayout>
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/mipmap-anydpi/ic_launcher.xml b/a9_accessibility_service/res/mipmap-anydpi/ic_launcher.xml
-index 6f3b755..8fde456 100644
+index 6f3b755bf50c6b03d8714a9c6184705e6a08389f..8fde45638ac86d7eaeea3d6cc170ab0bf8587dd4 100644
 --- a/a9_accessibility_service/res/mipmap-anydpi/ic_launcher.xml
 +++ b/a9_accessibility_service/res/mipmap-anydpi/ic_launcher.xml
 @@ -2,5 +2,5 @@
@@ -1960,7 +1960,7 @@ index 6f3b755..8fde456 100644
 +    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 +</adaptive-icon>
 diff --git a/a9_accessibility_service/res/mipmap-anydpi/ic_launcher_round.xml b/a9_accessibility_service/res/mipmap-anydpi/ic_launcher_round.xml
-index 6f3b755..8fde456 100644
+index 6f3b755bf50c6b03d8714a9c6184705e6a08389f..8fde45638ac86d7eaeea3d6cc170ab0bf8587dd4 100644
 --- a/a9_accessibility_service/res/mipmap-anydpi/ic_launcher_round.xml
 +++ b/a9_accessibility_service/res/mipmap-anydpi/ic_launcher_round.xml
 @@ -2,5 +2,5 @@
@@ -2743,7 +2743,7 @@ xnhRWv`IUK*^+E0R8{Q5smc^CM&d>M1G5EHH$7b>Dkbv658Y;W>pIu-80{{_~QQ!ao
 
 diff --git a/a9_accessibility_service/res/values-night/themes.xml b/a9_accessibility_service/res/values-night/themes.xml
 deleted file mode 100644
-index 83df292..0000000
+index 83df2925a4fd02c8134247cd991174caa53cedad..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/values-night/themes.xml
 +++ /dev/null
 @@ -1,16 +0,0 @@
@@ -2766,7 +2766,7 @@ index 83df292..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/values-zh-rCN/eink_settings_arrays.xml b/a9_accessibility_service/res/values-zh-rCN/eink_settings_arrays.xml
 new file mode 100644
-index 0000000..d5505b6
+index 0000000000000000000000000000000000000000..d5505b6bd6c7047577894d2dbfe9243cb4509a7d
 --- /dev/null
 +++ b/a9_accessibility_service/res/values-zh-rCN/eink_settings_arrays.xml
 @@ -0,0 +1,22 @@
@@ -2794,7 +2794,7 @@ index 0000000..d5505b6
 +</resources>
 diff --git a/a9_accessibility_service/res/values-zh-rCN/eink_settings_strings.xml b/a9_accessibility_service/res/values-zh-rCN/eink_settings_strings.xml
 new file mode 100644
-index 0000000..7234713
+index 0000000000000000000000000000000000000000..7234713e5ab2500dd20c93a5b8333ec10b8d6ce4
 --- /dev/null
 +++ b/a9_accessibility_service/res/values-zh-rCN/eink_settings_strings.xml
 @@ -0,0 +1,44 @@
@@ -2844,7 +2844,7 @@ index 0000000..7234713
 +</resources>
 diff --git a/a9_accessibility_service/res/values-zh-rCN/frontlight_strings.xml b/a9_accessibility_service/res/values-zh-rCN/frontlight_strings.xml
 new file mode 100644
-index 0000000..273cdb7
+index 0000000000000000000000000000000000000000..273cdb7e24874cf3daa0e0cbd2340968dbd37a71
 --- /dev/null
 +++ b/a9_accessibility_service/res/values-zh-rCN/frontlight_strings.xml
 @@ -0,0 +1,13 @@
@@ -2862,7 +2862,7 @@ index 0000000..273cdb7
 +    <string name="frontlight_distinct_times">白天和夜晚的开始时间不能相同。</string>
 +</resources>
 diff --git a/a9_accessibility_service/res/values/arrays.xml b/a9_accessibility_service/res/values/arrays.xml
-index dc07d4b..1f45491 100644
+index dc07d4b49bffe1f0a246ce22de17b6a3cc0a3936..1f45491fa8f6231b869fd9f380a6e106dc22a16b 100644
 --- a/a9_accessibility_service/res/values/arrays.xml
 +++ b/a9_accessibility_service/res/values/arrays.xml
 @@ -1,98 +1,4 @@
@@ -2987,7 +2987,7 @@ index dc07d4b..1f45491 100644
 +</resources>
 diff --git a/a9_accessibility_service/res/values/colors.xml b/a9_accessibility_service/res/values/colors.xml
 deleted file mode 100644
-index a8f89ca..0000000
+index a8f89ca5c7ee28580b5b00a40bbf5e7b8f48f45d..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/values/colors.xml
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -3005,7 +3005,7 @@ index a8f89ca..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/values/eink_colors.xml b/a9_accessibility_service/res/values/eink_colors.xml
 new file mode 100644
-index 0000000..3faa243
+index 0000000000000000000000000000000000000000..3faa2433b0b35e5baed04c92678e885f79173159
 --- /dev/null
 +++ b/a9_accessibility_service/res/values/eink_colors.xml
 @@ -0,0 +1,8 @@
@@ -3019,7 +3019,7 @@ index 0000000..3faa243
 +</resources>
 diff --git a/a9_accessibility_service/res/values/eink_settings_strings.xml b/a9_accessibility_service/res/values/eink_settings_strings.xml
 new file mode 100644
-index 0000000..bb30d9e
+index 0000000000000000000000000000000000000000..bb30d9eebba3fd9675723edf98142f5d115c575f
 --- /dev/null
 +++ b/a9_accessibility_service/res/values/eink_settings_strings.xml
 @@ -0,0 +1,74 @@
@@ -3098,7 +3098,7 @@ index 0000000..bb30d9e
 +    <string name="eink_warm_short" translatable="false">Warm</string>
 +</resources>
 diff --git a/a9_accessibility_service/res/values/strings.xml b/a9_accessibility_service/res/values/strings.xml
-index 478ef15..8acd969 100644
+index 478ef1505cbeaee0ce4d88924006f0b58f336b9f..8acd9692965d1684508945d0fdb9bfe92a1d6647 100644
 --- a/a9_accessibility_service/res/values/strings.xml
 +++ b/a9_accessibility_service/res/values/strings.xml
 @@ -1,16 +1,27 @@
@@ -3145,7 +3145,7 @@ index 478ef15..8acd969 100644
 +    <string name="eink_dark_ink">Dark ink</string>
 +</resources>
 diff --git a/a9_accessibility_service/res/values/themes.xml b/a9_accessibility_service/res/values/themes.xml
-index e136dc0..5b31bfe 100644
+index e136dc002163521f92157041d0c80b49a13832a4..5b31bfe8666518622b0b5b1a1897ef414254b77d 100644
 --- a/a9_accessibility_service/res/values/themes.xml
 +++ b/a9_accessibility_service/res/values/themes.xml
 @@ -1,30 +1,76 @@
@@ -3253,7 +3253,7 @@ index e136dc0..5b31bfe 100644
 +    </style>
 +</resources>
 diff --git a/a9_accessibility_service/res/xml/accessibility_service_config.xml b/a9_accessibility_service/res/xml/accessibility_service_config.xml
-index 746aa5a..cc90669 100644
+index 746aa5a9d4f91f35d4525b1df05099a1c7673fcf..cc90669cf4bc5388e8d6d127678428e03a25580f 100644
 --- a/a9_accessibility_service/res/xml/accessibility_service_config.xml
 +++ b/a9_accessibility_service/res/xml/accessibility_service_config.xml
 @@ -1,8 +1,8 @@
@@ -3269,7 +3269,7 @@ index 746aa5a..cc90669 100644
 +    android:settingsActivity="net.dianqk.hibreak.eink.SettingsActivity" />
 diff --git a/a9_accessibility_service/res/xml/backup_rules.xml b/a9_accessibility_service/res/xml/backup_rules.xml
 deleted file mode 100644
-index fa0f996..0000000
+index fa0f996d2c2a6bdd11f5371de4268c8389d6c720..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/xml/backup_rules.xml
 +++ /dev/null
 @@ -1,13 +0,0 @@
@@ -3289,7 +3289,7 @@ index fa0f996..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/xml/data_extraction_rules.xml b/a9_accessibility_service/res/xml/data_extraction_rules.xml
 deleted file mode 100644
-index 9ee9997..0000000
+index 9ee9997b0b4726e57c27b2f7b21462b604ff8a88..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/xml/data_extraction_rules.xml
 +++ /dev/null
 @@ -1,19 +0,0 @@
@@ -3315,7 +3315,7 @@ index 9ee9997..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/res/xml/root_preferences.xml b/a9_accessibility_service/res/xml/root_preferences.xml
 deleted file mode 100644
-index 75f160b..0000000
+index 75f160b74d48fc3c517d959a5f106a406ca7c4ae..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/res/xml/root_preferences.xml
 +++ /dev/null
 @@ -1,208 +0,0 @@
@@ -3530,7 +3530,7 @@ index 75f160b..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/A9AccessibilityService.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/A9AccessibilityService.kt
 deleted file mode 100644
-index 4e4329f..0000000
+index 4e4329f0c4f5565986f1a6c68b34c269e49b8e1f..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/A9AccessibilityService.kt
 +++ /dev/null
 @@ -1,422 +0,0 @@
@@ -3959,7 +3959,7 @@ index 4e4329f..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/BrightnessManager.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/BrightnessManager.kt
 deleted file mode 100644
-index 46b863d..0000000
+index 46b863d36dc11fa2baed64635061b27c884c9b08..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/BrightnessManager.kt
 +++ /dev/null
 @@ -1,96 +0,0 @@
@@ -4062,7 +4062,7 @@ index 46b863d..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/ColorProgressPreference.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/ColorProgressPreference.kt
 deleted file mode 100644
-index 5baa686..0000000
+index 5baa686d895171edc22f9ae7be35710bb1a42a83..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/ColorProgressPreference.kt
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -4111,7 +4111,7 @@ index 5baa686..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/DisplaySettingsManager.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/DisplaySettingsManager.kt
 deleted file mode 100644
-index 6eeb0c3..0000000
+index 6eeb0c398a492e75ded168464f0fb00f8269ab74..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/DisplaySettingsManager.kt
 +++ /dev/null
 @@ -1,62 +0,0 @@
@@ -4180,7 +4180,7 @@ index 6eeb0c3..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/RefreshModeManager.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/RefreshModeManager.kt
 deleted file mode 100644
-index 06dc46f..0000000
+index 06dc46f226203d6aa975897e1c178afd75c587b8..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/RefreshModeManager.kt
 +++ /dev/null
 @@ -1,83 +0,0 @@
@@ -4270,7 +4270,7 @@ index 06dc46f..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/SettingsActivity.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/SettingsActivity.kt
 deleted file mode 100644
-index 605c350..0000000
+index 605c350634592e825a2d1eaf0aa1869b00c65d77..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/SettingsActivity.kt
 +++ /dev/null
 @@ -1,69 +0,0 @@
@@ -4346,7 +4346,7 @@ index 605c350..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/Utils.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/Utils.kt
 deleted file mode 100644
-index d597be4..0000000
+index d597be40b23eaba5cb37668bbb1e528ea20f320e..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/Utils.kt
 +++ /dev/null
 @@ -1,17 +0,0 @@
@@ -4370,7 +4370,7 @@ index d597be4..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/ViewAccessor.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/ViewAccessor.kt
 deleted file mode 100644
-index 8fa1ee0..0000000
+index 8fa1ee0eb43b5d3af599fc9a17af5ff5fbc7a6e1..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/ViewAccessor.kt
 +++ /dev/null
 @@ -1,54 +0,0 @@
@@ -4430,7 +4430,7 @@ index 8fa1ee0..0000000
 -}
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ButtonActionManager.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ButtonActionManager.kt
 deleted file mode 100644
-index 6ca96f4..0000000
+index 6ca96f4784fecc122a2eb5e3d5b5abfdefd69e98..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ButtonActionManager.kt
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -4505,7 +4505,7 @@ index 6ca96f4..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/Commands.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/Commands.kt
 deleted file mode 100644
-index 5767d53..0000000
+index 5767d53d970bc2a16f3c08a720dcebecd55a9aac..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/Commands.kt
 +++ /dev/null
 @@ -1,16 +0,0 @@
@@ -4528,7 +4528,7 @@ index 5767d53..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/UnixSocketCommandRunner.kt b/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/UnixSocketCommandRunner.kt
 deleted file mode 100644
-index c1fb3ad..0000000
+index c1fb3ad2ce1640936ce2df39535c1dbe78a63fe2..0000000000000000000000000000000000000000
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/UnixSocketCommandRunner.kt
 +++ /dev/null
 @@ -1,79 +0,0 @@
@@ -4614,7 +4614,7 @@ index c1fb3ad..0000000
 \ No newline at end of file
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt
 new file mode 100644
-index 0000000..693f855
+index 0000000000000000000000000000000000000000..693f85538f8e761ade230b0276eb84342c359fcc
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/A9AccessibilityService.kt
 @@ -0,0 +1,334 @@
@@ -4956,7 +4956,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/BootReceiver
 similarity index 97%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/BootReceiver.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/BootReceiver.kt
-index 70bfba2..b3fa612 100644
+index 70bfba255d72ee493491ca06a107aa76a7732913..b3fa6122cf81a509939613ce6d31c48f871f0ead 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/BootReceiver.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/BootReceiver.kt
 @@ -1,4 +1,4 @@
@@ -4967,7 +4967,7 @@ index 70bfba2..b3fa612 100644
  import android.content.Context
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/BrightnessManager.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/BrightnessManager.kt
 new file mode 100644
-index 0000000..a2f68d5
+index 0000000000000000000000000000000000000000..a2f68d5bf6956945e90a6220f673bc0ba5255fcb
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/BrightnessManager.kt
 @@ -0,0 +1,95 @@
@@ -5068,7 +5068,7 @@ index 0000000..a2f68d5
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/DisplaySettingsManager.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/DisplaySettingsManager.kt
 new file mode 100644
-index 0000000..0112bd3
+index 0000000000000000000000000000000000000000..0112bd30e4e8080d650a5b0c9fe92317e7f02320
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/DisplaySettingsManager.kt
 @@ -0,0 +1,115 @@
@@ -5189,7 +5189,7 @@ index 0000000..0112bd3
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanel.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanel.kt
 new file mode 100644
-index 0000000..7bc2770
+index 0000000000000000000000000000000000000000..7bc277062ecb87884b43ee99a2b89a9e46a2dd75
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanel.kt
 @@ -0,0 +1,208 @@
@@ -5403,7 +5403,7 @@ index 0000000..7bc2770
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanelChoices.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanelChoices.kt
 new file mode 100644
-index 0000000..5810000
+index 0000000000000000000000000000000000000000..58100008098d42aece1ce02248b99b3696611601
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanelChoices.kt
 @@ -0,0 +1,86 @@
@@ -5495,7 +5495,7 @@ index 0000000..5810000
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkSettingsUi.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkSettingsUi.kt
 new file mode 100644
-index 0000000..faed181
+index 0000000000000000000000000000000000000000..faed1812f75927782083e807360f5f24960c9ab6
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkSettingsUi.kt
 @@ -0,0 +1,353 @@
@@ -5854,7 +5854,7 @@ index 0000000..faed181
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightPreferences.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightPreferences.kt
 new file mode 100644
-index 0000000..d8c0804
+index 0000000000000000000000000000000000000000..d8c08042b5a2794ab3236c9574812969f619504d
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightPreferences.kt
 @@ -0,0 +1,58 @@
@@ -5918,7 +5918,7 @@ index 0000000..d8c0804
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightSchedule.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightSchedule.kt
 new file mode 100644
-index 0000000..5bddd9e
+index 0000000000000000000000000000000000000000..5bddd9eec70a08844ee5a2debdcdd48b09c8ee33
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightSchedule.kt
 @@ -0,0 +1,40 @@
@@ -5964,7 +5964,7 @@ index 0000000..5bddd9e
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightWriter.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightWriter.kt
 new file mode 100644
-index 0000000..b052f09
+index 0000000000000000000000000000000000000000..b052f09a04f25b990dff356f5b83e32ee6cf08ce
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/FrontlightWriter.kt
 @@ -0,0 +1,54 @@
@@ -6026,7 +6026,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/HardwareGest
 similarity index 99%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/HardwareGestureDetector.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/HardwareGestureDetector.kt
-index df6667d..401173a 100644
+index df6667d5cc3a7c0984bae64a893ce1f3e9e43144..401173a94d115d55de17ff2976ba990660ea96e0 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/HardwareGestureDetector.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/HardwareGestureDetector.kt
 @@ -26,7 +26,7 @@
@@ -6040,7 +6040,7 @@ index df6667d..401173a 100644
  import android.os.Looper
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/ImageProfile.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ImageProfile.kt
 new file mode 100644
-index 0000000..f81855e
+index 0000000000000000000000000000000000000000..f81855ea2040c43ea2a4689a93a4341c96b4cf72
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ImageProfile.kt
 @@ -0,0 +1,70 @@
@@ -6116,7 +6116,7 @@ index 0000000..f81855e
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/RefreshModeManager.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/RefreshModeManager.kt
 new file mode 100644
-index 0000000..f64befe
+index 0000000000000000000000000000000000000000..f64befe08c475801dee295e8eaf032e16ab1e840
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/RefreshModeManager.kt
 @@ -0,0 +1,83 @@
@@ -6205,7 +6205,7 @@ index 0000000..f64befe
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/ScrollSettling.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ScrollSettling.kt
 new file mode 100644
-index 0000000..1c2271e
+index 0000000000000000000000000000000000000000..1c2271e919e9432c0ed20b1e6750ef6229ddcfbb
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ScrollSettling.kt
 @@ -0,0 +1,19 @@
@@ -6230,7 +6230,7 @@ index 0000000..1c2271e
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/SettingsActivity.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/SettingsActivity.kt
 new file mode 100644
-index 0000000..ed8e67d
+index 0000000000000000000000000000000000000000..ed8e67d1814148acdcb380cdb3f229b8d8d9e10d
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/SettingsActivity.kt
 @@ -0,0 +1,277 @@
@@ -6519,7 +6519,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 87%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/BackButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/BackButtonAction.kt
-index 96fefb8..e5cfb89 100644
+index 96fefb8912838acc12b12317a663aacf81156e53..e5cfb89ffc1804159a54c2648b63ce7d3498a38a 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/BackButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/BackButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6532,7 +6532,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 65%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ButtonAction.kt
-index c2d530d..1b208cb 100644
+index c2d530d7e1e9b107732bb0b435763ed1e11af45f..1b208cb7917d1266c866bffdf01a3df17d02ef85 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6543,7 +6543,7 @@ index c2d530d..1b208cb 100644
  
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ButtonActionManager.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ButtonActionManager.kt
 new file mode 100644
-index 0000000..dd34fb6
+index 0000000000000000000000000000000000000000..dd34fb6e61bebdeb4c8b1b8bce34014a5063f28e
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ButtonActionManager.kt
 @@ -0,0 +1,59 @@
@@ -6610,7 +6610,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 86%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ClearScreenButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ClearScreenButtonAction.kt
-index 108e5e4..1caa107 100644
+index 108e5e45096c9c463634b335f02e7bc134c0f30a..1caa107b43dda8d529c45a1ed836363f3bd73254 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ClearScreenButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ClearScreenButtonAction.kt
 @@ -1,9 +1,9 @@
@@ -6649,7 +6649,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 72%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/DummyButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/DummyButtonAction.kt
-index 742f81d..340bb46 100644
+index 742f81d533f566ca6fc3ea733897d6d6955c1548..340bb46d6b6aef525b6dbac65d6c76c50215a485 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/DummyButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/DummyButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6662,7 +6662,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 87%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/HomeButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/HomeButtonAction.kt
-index 18dd7c9..100a85c 100644
+index 18dd7c98c97de7844c27799c7db1552d788b2668..100a85c271a2fa8694c7abb40d0ac8da0a178a8e 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/HomeButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/HomeButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6675,7 +6675,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 94%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/NextTrackButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/NextTrackButtonAction.kt
-index baac648..f0afd1e 100644
+index baac648ee4497b49f16c15e2d8b2ee2254dc4a3f..f0afd1edc4b14c07a2f8e4ebf3c258165021294c 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/NextTrackButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/NextTrackButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6688,7 +6688,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 94%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/PreviousTrackButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/PreviousTrackButtonAction.kt
-index 0b059da..7d08336 100644
+index 0b059daafca0f8cc54ed347bc4f3781f08eac4b1..7d0833657d3e4f185a2f6ef1ba8ad452b00b2ac8 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/PreviousTrackButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/PreviousTrackButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6701,7 +6701,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 87%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/RecentsButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/RecentsButtonAction.kt
-index fdad625..7e27cd6 100644
+index fdad625007b3570a60cbc2b6f84f9c8fab0bf014..7e27cd6d3b78745472d46880b52b2c1d2f3b4f5e 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/RecentsButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/RecentsButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6714,7 +6714,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 92%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ToggleBacklightAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ToggleBacklightAction.kt
-index 195a4cd..e5556c5 100644
+index 195a4cdd24362a4eaaf5b344c45c0659542013c0..e5556c52ca999df99d5630676111693afd625a81 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ToggleBacklightAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ToggleBacklightAction.kt
 @@ -1,4 +1,4 @@
@@ -6727,7 +6727,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 65%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ToggleMenuButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ToggleMenuButtonAction.kt
-index a085a72..4520383 100644
+index a085a7287caab2d57cf18b9ec91f9c393d6bbf4f..4520383d0067fc9c214ad61c0137f67029093ae3 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ToggleMenuButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ToggleMenuButtonAction.kt
 @@ -1,7 +1,7 @@
@@ -6744,7 +6744,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 82%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ToggleNightLightAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ToggleNightLightAction.kt
-index 4f68610..3805896 100644
+index 4f686105588012acfe0203bf767760e788b9a3ce..3805896a23db023ba2ba451e6a1c3a4f6399eeeb 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/ToggleNightLightAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/ToggleNightLightAction.kt
 @@ -1,4 +1,4 @@
@@ -6757,7 +6757,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mappe
 similarity index 94%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/TogglePauseButtonAction.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/TogglePauseButtonAction.kt
-index e16b72c..72d3373 100644
+index e16b72c80d1fd4becafa402d4ac080acb8458bee..72d337387dab5951a62eead836284e9bf20d2089 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/button_mapper/TogglePauseButtonAction.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/button_mapper/TogglePauseButtonAction.kt
 @@ -1,4 +1,4 @@
@@ -6770,7 +6770,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runn
 similarity index 64%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/CommandRunner.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/CommandRunner.kt
-index 2385188..26ac47c 100644
+index 238518887cdf8630bc33929499978c89a0a668c6..26ac47cca59ecdc43f3b135420d0cb43d0ca1ef0 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/command_runners/CommandRunner.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/CommandRunner.kt
 @@ -1,4 +1,4 @@
@@ -6781,7 +6781,7 @@ index 2385188..26ac47c 100644
      fun runCommands(cmds: Array<String>)
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/Commands.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/Commands.kt
 new file mode 100644
-index 0000000..87ca0ea
+index 0000000000000000000000000000000000000000..87ca0ea8a2726549f38381bcfe393d6f98f9406d
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/Commands.kt
 @@ -0,0 +1,6 @@
@@ -6793,7 +6793,7 @@ index 0000000..87ca0ea
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/UnixSocketCommandRunner.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/UnixSocketCommandRunner.kt
 new file mode 100644
-index 0000000..ed418f0
+index 0000000000000000000000000000000000000000..ed418f0aed52b870e4f9bf7695daa117c3913357
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/UnixSocketCommandRunner.kt
 @@ -0,0 +1,101 @@
@@ -6902,7 +6902,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settin
 similarity index 89%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settings/ClearScreenTile.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/quick_settings/ClearScreenTile.kt
-index 1f65645..9f68c40 100644
+index 1f6564527e2e48c8fb09f1afcb7be2373994d4c6..9f68c40e26095564bb0ea814079caf8e2059630e 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settings/ClearScreenTile.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/quick_settings/ClearScreenTile.kt
 @@ -1,10 +1,10 @@
@@ -6922,7 +6922,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settin
 similarity index 64%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settings/LaunchSettingsTile.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/quick_settings/LaunchSettingsTile.kt
-index 8ba8523..6af09f8 100644
+index 8ba852376651bcc94c85cfea987e031056b5e850..6af09f8b1e363225eeff97fff5caf59c57dd2042 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settings/LaunchSettingsTile.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/quick_settings/LaunchSettingsTile.kt
 @@ -1,19 +1,18 @@
@@ -6966,7 +6966,7 @@ diff --git a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settin
 similarity index 74%
 rename from a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settings/Utils.kt
 rename to a9_accessibility_service/src/net/dianqk/hibreak/eink/quick_settings/Utils.kt
-index 4cf2991..35319a9 100644
+index 4cf299154638ffe761a775f717ce18a438c7e8c4..35319a98aa2eb875bb66a5457304bf7b80261a9d 100644
 --- a/a9_accessibility_service/src/com/lmqr/ha9_comp_service/quick_settings/Utils.kt
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/quick_settings/Utils.kt
 @@ -1,4 +1,4 @@
@@ -6976,7 +6976,7 @@ index 4cf2991..35319a9 100644
  import android.content.SharedPreferences
  
 diff --git a/a9_eink_daemon/Android.bp b/a9_eink_daemon/Android.bp
-index d1ee11c..f4ba9ca 100644
+index d1ee11ccbe0f91b5b686e3843ea9171feb62101e..f4ba9ca057073379eda552fc9cf24694c271e9a8 100644
 --- a/a9_eink_daemon/Android.bp
 +++ b/a9_eink_daemon/Android.bp
 @@ -6,9 +6,9 @@ cc_binary {
@@ -6991,10 +6991,10 @@ index d1ee11c..f4ba9ca 100644
      ],
      init_rc: ["etc/init/a9_eink_daemon.rc"],
 diff --git a/a9_eink_daemon/eink_daemon.c b/a9_eink_daemon/eink_daemon.c
-index 1e7bf6b..e88e885 100644
+index 1e7bf6ba90ebde32e8eaf1185a9afd0308254bd2..b2a4a45aaaacbf61e981a1a6a7ab464df0f3eeee 100644
 --- a/a9_eink_daemon/eink_daemon.c
 +++ b/a9_eink_daemon/eink_daemon.c
-@@ -1,423 +1,221 @@
+@@ -1,423 +1,238 @@
 -#include <stdio.h>
 +#define _GNU_SOURCE
 +
@@ -7040,11 +7040,7 @@ index 1e7bf6b..e88e885 100644
 -        "FRUIT_SALAD",
 -        "SPRITZ"
 -};
-+static const char *kColdLightPath =
-+        "/sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_cold_light";
-+static const char *kWarmLightPath =
-+        "/sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_warm_light";
- 
+-
 -int valid_number(const char *s) {
 -    if(strlen(s) > 4 || strlen(s) == 0)
 -        return 0;
@@ -7108,33 +7104,31 @@ index 1e7bf6b..e88e885 100644
 -
 -void epdForceClear() {
 -}
-+static const int kSupportedRefreshModes[] = {
-+        1, 2, 4, 8, 16, 32, 64, 128, 132, 136, 137, 176, 177, 178, 179,
-+        180, 183, 1024, 1029, 1030, 32768, INT32_MIN + 177,
-+};
++static const char *kColdLightPath =
++        "/sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_cold_light";
++static const char *kWarmLightPath =
++        "/sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_warm_light";
  
-+static bool parse_int(const char *text, int minimum, int maximum, int *result) {
-+    char *end = NULL;
-+    long value;
++static const char *kCleanA2Path = "/sys/kernel/debug/eink_debug/clean_a2";
  
 -void epdCommitBitmap() {
 -    const char* filePath = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/epd_commit_bitmap";
 -    int fd = open(filePath, O_WRONLY);
 -    if (fd == -1) {
 -        LOGE("Error writing to %s: %s\n", filePath, strerror(errno));
--        return;
-+    if (text == NULL || *text == '\0') return false;
-+    errno = 0;
-+    value = strtol(text, &end, 10);
-+    if (errno != 0 || end == text || *end != '\0' || value < minimum || value > maximum) {
-+        return false;
++static void write_eink_debug_flag(const char *path, int value) {
++    int fd = open(path, O_WRONLY | O_CLOEXEC);
++    if (fd < 0) {
++        LOGE("Unable to open %s: %s", path, strerror(errno));
+         return;
      }
 -    if (write(fd, "1", 1) == -1) {
 -        LOGE("Error writing to %s: %s\n", filePath, strerror(errno));
--    }
--    close(fd);
-+    *result = (int)value;
-+    return true;
++    char digit = value ? '1' : '0';
++    if (write(fd, &digit, 1) != 1) {
++        LOGE("Unable to write %s=%c: %s", path, digit, strerror(errno));
+     }
+     close(fd);
  }
  
 -void writeToEpdDisplayMode(const char* value) {
@@ -7143,7 +7137,11 @@ index 1e7bf6b..e88e885 100644
 -        LOGE("Error writing to %s: Invalid Number\n", filePath);
 -        return;
 -    }
--
++static const int kSupportedRefreshModes[] = {
++        1, 2, 4, 8, 16, 32, 64, 128, 132, 136, 137, 176, 177, 178, 179,
++        180, 183, 1024, 1029, 1030, 32768, INT32_MIN + 177,
++};
+ 
 -    int fd = open(filePath, O_WRONLY);
 -    if (fd == -1) {
 -        LOGE("Error writing to %s: %s\n", filePath, strerror(errno));
@@ -7151,14 +7149,12 @@ index 1e7bf6b..e88e885 100644
 -    }
 -    if (write(fd, value, strlen(value)) == -1) {
 -        LOGE("Error writing to %s: %s\n", filePath, strerror(errno));
-+static bool is_supported_refresh_mode(int mode) {
-+    size_t count = sizeof(kSupportedRefreshModes) / sizeof(kSupportedRefreshModes[0]);
-+    for (size_t i = 0; i < count; ++i) {
-+        if (kSupportedRefreshModes[i] == mode) return true;
-     }
+-    }
 -    close(fd);
-+    return false;
- }
+-}
++static bool parse_int(const char *text, int minimum, int maximum, int *result) {
++    char *end = NULL;
++    long value;
  
 -void setColdBacklight(const char* brightness) {
 -    const char* coldBacklightPath = "/sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_cold_light";
@@ -7173,24 +7169,23 @@ index 1e7bf6b..e88e885 100644
 -    }
 -    if (write(fd, brightness, strlen(brightness)) == -1) {
 -        LOGE("Error writing to %s: %s\n", coldBacklightPath, strerror(errno));
-+static void set_integer_property(const char *name, int value) {
-+    char buffer[PROPERTY_VALUE_MAX];
-+    snprintf(buffer, sizeof(buffer), "%d", value);
-+    if (property_set(name, buffer) != 0) {
-+        LOGE("Unable to set %s=%s: %s", name, buffer, strerror(errno));
++    if (text == NULL || *text == '\0') return false;
++    errno = 0;
++    value = strtol(text, &end, 10);
++    if (errno != 0 || end == text || *end != '\0' || value < minimum || value > maximum) {
++        return false;
      }
 -    close(fd);
++    *result = (int)value;
++    return true;
  }
  
 -void setWarmBacklight(const char* brightness) {
 -    const char* warmBacklightPath = "/sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_warm_light";
 -    if(!valid_number(brightness)){
 -        LOGE("Error writing to %s: Invalid Brightness Value\n", warmBacklightPath);
-+static void set_refresh_mode(int mode) {
-+    if (!is_supported_refresh_mode(mode)) {
-+        LOGE("Rejected unsupported XRZ refresh mode %d", mode);
-         return;
-     }
+-        return;
+-    }
 -    int fd = open(warmBacklightPath, O_WRONLY);
 -    if (fd == -1) {
 -        LOGE("Error writing to %s: %s\n", warmBacklightPath, strerror(errno));
@@ -7198,9 +7193,13 @@ index 1e7bf6b..e88e885 100644
 -    }
 -    if (write(fd, brightness, strlen(brightness)) == -1) {
 -        LOGE("Error writing to %s: %s\n", warmBacklightPath, strerror(errno));
--    }
++static bool is_supported_refresh_mode(int mode) {
++    size_t count = sizeof(kSupportedRefreshModes) / sizeof(kSupportedRefreshModes[0]);
++    for (size_t i = 0; i < count; ++i) {
++        if (kSupportedRefreshModes[i] == mode) return true;
+     }
 -    close(fd);
-+    set_integer_property("vendor.xrz.global_refresh_mode", mode);
++    return false;
  }
  
 -void setGlobalAutoRefresh(const char* value) {
@@ -7213,9 +7212,53 @@ index 1e7bf6b..e88e885 100644
 -    if (fd == -1) {
 -        LOGE("Error writing to %s: %s\n", globalAutoRefreshPath, strerror(errno));
 -        return;
--    }
++static void set_integer_property(const char *name, int value) {
++    char buffer[PROPERTY_VALUE_MAX];
++    snprintf(buffer, sizeof(buffer), "%d", value);
++    if (property_set(name, buffer) != 0) {
++        LOGE("Unable to set %s=%s: %s", name, buffer, strerror(errno));
+     }
 -    if (write(fd, value, strlen(value)) == -1) {
 -        LOGE("Error writing to %s: %s\n", globalAutoRefreshPath, strerror(errno));
+-    }
+-    close(fd);
+ }
+ 
+-void setAntiFlicker(const char* value) {
+-    const char* path = "/sys/kernel/debug/eink_debug/anti_flicker";
+-    if(!valid_number(value)){
+-        LOGE("Error writing to %s: Invalid Number\n", path);
+-        return;
+-    }
+-    int fd = open(path, O_WRONLY);
+-    if (fd == -1) {
+-        LOGE("Error writing to %s: %s\n", path, strerror(errno));
++static void set_refresh_mode(int mode) {
++    if (!is_supported_refresh_mode(mode)) {
++        LOGE("Rejected unsupported XRZ refresh mode %d", mode);
+         return;
+     }
+-    if (write(fd, value, strlen(value)) == -1) {
+-        LOGE("Error writing to %s: %s\n", path, strerror(errno));
+-    }
+-    close(fd);
++    set_integer_property("vendor.xrz.global_refresh_mode", mode);
+ }
+ 
+-
+-void setWhiteThreshold(const char* brightness) {
+-    const char* whiteThresholdPath ="/sys/devices/platform/soc/soc:qcom,dsi-display-primary/epd_white_threshold";
+-    if(!valid_number(brightness)){
+-        LOGE("Error writing to %s: Invalid Number\n", whiteThresholdPath);
+-        return;
+-    }
+-    int fd = open(whiteThresholdPath, O_WRONLY);
+-    if (fd == -1) {
+-        LOGE("Error writing to %s: %s\n", whiteThresholdPath, strerror(errno));
+-        return;
+-    }
+-    if (write(fd, brightness, strlen(brightness)) == -1) {
+-        LOGE("Error writing to %s: %s\n", whiteThresholdPath, strerror(errno));
 -    }
 -    close(fd);
 +static void request_clear(void) {
@@ -7231,10 +7274,10 @@ index 1e7bf6b..e88e885 100644
 +    set_integer_property("vendor.xrz.force_global_refresh_mode", -1);
  }
  
--void setAntiFlicker(const char* value) {
--    const char* path = "/sys/kernel/debug/eink_debug/anti_flicker";
--    if(!valid_number(value)){
--        LOGE("Error writing to %s: Invalid Number\n", path);
+-void setBlackThreshold(const char* brightness) {
+-    const char* blackThresholdPath = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/epd_black_threshold";
+-    if(!valid_number(brightness)){
+-        LOGE("Error writing to %s: Invalid Number\n", blackThresholdPath);
 -        return;
 +static bool write_frontlight(const char *path, const char *text) {
 +    int value;
@@ -7243,52 +7286,19 @@ index 1e7bf6b..e88e885 100644
 +        LOGE("Rejected invalid frontlight value: %s", text == NULL ? "(null)" : text);
 +        return false;
      }
--    int fd = open(path, O_WRONLY);
+-    int fd = open(blackThresholdPath, O_WRONLY);
 -    if (fd == -1) {
--        LOGE("Error writing to %s: %s\n", path, strerror(errno));
+-        LOGE("Error writing to %s: %s\n", blackThresholdPath, strerror(errno));
 -        return;
--    }
--    if (write(fd, value, strlen(value)) == -1) {
--        LOGE("Error writing to %s: %s\n", path, strerror(errno));
--    }
--    close(fd);
--}
- 
--
--void setWhiteThreshold(const char* brightness) {
--    const char* whiteThresholdPath ="/sys/devices/platform/soc/soc:qcom,dsi-display-primary/epd_white_threshold";
--    if(!valid_number(brightness)){
--        LOGE("Error writing to %s: Invalid Number\n", whiteThresholdPath);
--        return;
++
 +    int fd = open(path, O_WRONLY | O_CLOEXEC);
 +    if (fd < 0) {
 +        LOGE("Frontlight control unavailable at %s: %s", path, strerror(errno));
 +        return false;
      }
--    int fd = open(whiteThresholdPath, O_WRONLY);
--    if (fd == -1) {
--        LOGE("Error writing to %s: %s\n", whiteThresholdPath, strerror(errno));
--        return;
--    }
--    if (write(fd, brightness, strlen(brightness)) == -1) {
--        LOGE("Error writing to %s: %s\n", whiteThresholdPath, strerror(errno));
--    }
--    close(fd);
--}
- 
--void setBlackThreshold(const char* brightness) {
--    const char* blackThresholdPath = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/epd_black_threshold";
--    if(!valid_number(brightness)){
--        LOGE("Error writing to %s: Invalid Number\n", blackThresholdPath);
--        return;
--    }
--    int fd = open(blackThresholdPath, O_WRONLY);
--    if (fd == -1) {
--        LOGE("Error writing to %s: %s\n", blackThresholdPath, strerror(errno));
--        return;
--    }
 -    if (write(fd, brightness, strlen(brightness)) == -1) {
 -        LOGE("Error writing to %s: %s\n", blackThresholdPath, strerror(errno));
++
 +    char buffer[4];
 +    int length = snprintf(buffer, sizeof(buffer), "%d", value);
 +    bool success = write(fd, buffer, (size_t)length) == length;
@@ -7309,6 +7319,9 @@ index 1e7bf6b..e88e885 100644
 -    if (fd == -1) {
 -        LOGE("Error writing to %s: %s\n", contrastPath, strerror(errno));
 -        return;
+-    }
+-    if (write(fd, brightness, strlen(brightness)) == -1) {
+-        LOGE("Error writing to %s: %s\n", contrastPath, strerror(errno));
 +static bool apply_frontlights(const char *command) {
 +    char cold[16], warm[16], extra;
 +    int cold_value, warm_value;
@@ -7317,9 +7330,6 @@ index 1e7bf6b..e88e885 100644
 +        LOGE("Rejected invalid frontlight pair");
 +        return false;
      }
--    if (write(fd, brightness, strlen(brightness)) == -1) {
--        LOGE("Error writing to %s: %s\n", contrastPath, strerror(errno));
--    }
 -    close(fd);
 +    bool cold_ok = write_frontlight(kColdLightPath, cold);
 +    bool warm_ok = write_frontlight(kWarmLightPath, warm);
@@ -7345,7 +7355,9 @@ index 1e7bf6b..e88e885 100644
 +    } else if (strcmp(command, "c") == 0) {
 +        set_refresh_mode(180);
 +    } else if (strcmp(command, "au_br0") == 0 || strcmp(command, "au_br1") == 0) {
-+        set_integer_property("vendor.xrz.auto_clean_enabled", command[5] - '0');
++        int enabled = command[5] - '0';
++        set_integer_property("vendor.xrz.auto_clean_enabled", enabled);
++        write_eink_debug_flag(kCleanA2Path, enabled);
 +    } else if (strcmp(command, "an_fl0") == 0 || strcmp(command, "an_fl1") == 0) {
 +        set_integer_property("vendor.xrz.anti_flicker_enabled", command[5] - '0');
 +    } else if (strncmp(command, "clean", 5) == 0 &&
@@ -7506,12 +7518,6 @@ index 1e7bf6b..e88e885 100644
 -    if (bind(server_sockfd, (struct sockaddr*)&server_addr, socket_length) < 0) {
 -        LOGE("Socket bind failed: %s", strerror(errno));
 -        close(server_sockfd);
--        exit(EXIT_FAILURE);
--    }
--
--    if (listen(server_sockfd, 50) < 0) {
--        LOGE("Socket listen failed: %s", strerror(errno));
--        close(server_sockfd);
 +    address.sun_family = AF_UNIX;
 +    memcpy(address.sun_path + 1, SOCKET_NAME, strlen(SOCKET_NAME));
 +    socklen_t address_length =
@@ -7521,6 +7527,12 @@ index 1e7bf6b..e88e885 100644
          exit(EXIT_FAILURE);
      }
  
+-    if (listen(server_sockfd, 50) < 0) {
+-        LOGE("Socket listen failed: %s", strerror(errno));
+-        close(server_sockfd);
+-        exit(EXIT_FAILURE);
+-    }
+-
 -    LOGI("Server started listening.");
 -
 -    while (1) {
@@ -7574,14 +7586,26 @@ index 1e7bf6b..e88e885 100644
 +    run_server();
 +}
 diff --git a/a9_eink_daemon/etc/init/a9_eink_daemon.rc b/a9_eink_daemon/etc/init/a9_eink_daemon.rc
-index ffe89a4..2981e6d 100644
+index ffe89a41f212be315b448d99a02c5273e202ad52..2800bc043ae64450b6d7f7405a33272c55216e8e 100644
 --- a/a9_eink_daemon/etc/init/a9_eink_daemon.rc
 +++ b/a9_eink_daemon/etc/init/a9_eink_daemon.rc
-@@ -1,7 +1,26 @@
+@@ -1,7 +1,38 @@
  # a9_eink_daemon/etc/init/a9_eink_daemon.rc
  
 +# The daemon only sets vendor.xrz.* properties and writes the two frontlight nodes,
 +# so it runs as system; init hands it the nodes before zygote starts.
++
++# Hand the XRZ E-Ink debugfs controls to the system user before class hal starts
++# the vendor composer (hal_graphics_composer_default and a9_eink_server both run
++# as uid/gid system). /sys/kernel/debug is mounted in vendor init.mt6877.rc
++# on early-init.
++on fs
++    chown system system /sys/kernel/debug/eink_debug/anti_flicker
++    chown system system /sys/kernel/debug/eink_debug/eink_animation
++    chown system system /sys/kernel/debug/eink_debug/clean_a2
++    chmod 0660 /sys/kernel/debug/eink_debug/anti_flicker
++    chmod 0660 /sys/kernel/debug/eink_debug/eink_animation
++    chmod 0660 /sys/kernel/debug/eink_debug/clean_a2
 +on post-fs-data
 +    chown system system /sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_cold_light
 +    chown system system /sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_warm_light
@@ -7607,7 +7631,7 @@ index ffe89a4..2981e6d 100644
 +    stop a9_eink_server
 +    start a9_eink_server_root
 diff --git a/a9_services.mk b/a9_services.mk
-index f3825ce..4696da2 100644
+index f3825ce6313228caf00c42a69b0f68ab84fedc35..4696da23cf271639895ef7db9246caad5f37fde9 100644
 --- a/a9_services.mk
 +++ b/a9_services.mk
 @@ -2,7 +2,5 @@ PRODUCT_PACKAGES += \
@@ -7622,7 +7646,7 @@ index f3825ce..4696da2 100644
 +    persist.accessibility.enabled_service=net.dianqk.hibreak.eink/net.dianqk.hibreak.eink.A9AccessibilityService
 diff --git a/ota.json b/ota.json
 deleted file mode 100644
-index 72bc04c..0000000
+index 72bc04c6ea312982cabfb4b407ad5c3a3b507b87..0000000000000000000000000000000000000000
 --- a/ota.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -7640,7 +7664,7 @@ index 72bc04c..0000000
 \ No newline at end of file
 diff --git a/sepolicy/private/a9_accessibility_service.te b/sepolicy/private/a9_accessibility_service.te
 deleted file mode 100644
-index 4c1b903..0000000
+index 4c1b903687c55d91652d16b4b3e61a4ae760a6c2..0000000000000000000000000000000000000000
 --- a/sepolicy/private/a9_accessibility_service.te
 +++ /dev/null
 @@ -1,18 +0,0 @@
@@ -7665,7 +7689,7 @@ index 4c1b903..0000000
 \ No newline at end of file
 diff --git a/sepolicy/public/file_contexts b/sepolicy/public/file_contexts
 deleted file mode 100644
-index c100b28..0000000
+index c100b2872fcc40ffe60df789ca26025087a7de38..0000000000000000000000000000000000000000
 --- a/sepolicy/public/file_contexts
 +++ /dev/null
 @@ -1,3 +0,0 @@

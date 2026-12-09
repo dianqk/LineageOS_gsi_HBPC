@@ -818,6 +818,28 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
     if b'(allow init hibreak_frontlight_sysfs (file (getattr setattr)))' not in policy:
         raise RuntimeError('init cannot hand the frontlight nodes to the E-Ink daemon')
     print('PASS: E-Ink daemon as system user with root kill switch')
+    # The vendor composer and E-Ink daemon reach the kernel eink_debug controls
+    # through the restored xrz_debugfs label; auto-clean mirrors clean_a2.
+    if b'(genfscon debugfs "/eink_debug" (u object_r xrz_debugfs ((s0) (s0))))' not in policy:
+        raise RuntimeError('xrz_debugfs genfscon missing')
+    for rule in [b'(allow hal_graphics_composer_server xrz_debugfs (dir (search)))',
+                 b'(allow hibreak_einkd xrz_debugfs (dir (search)))',
+                 b'(allow init xrz_debugfs (file (getattr setattr)))']:
+        if rule not in policy:
+            raise RuntimeError('xrz_debugfs policy missing: ' + rule.decode())
+    for domain in [b'hal_graphics_composer_server', b'hibreak_einkd']:
+        prefix = b'(allow ' + domain + b' xrz_debugfs (file ('
+        if not any(line.startswith(prefix) and b'write' in line and b'open' in line
+                   for line in policy.splitlines()):
+            raise RuntimeError('xrz_debugfs file write missing for ' + domain.decode())
+    for node in [b'anti_flicker', b'eink_animation', b'clean_a2']:
+        if b'/sys/kernel/debug/eink_debug/' + node not in einkd_rc:
+            raise RuntimeError('E-Ink debugfs node not handed to the daemon: ' + node.decode())
+    if b'chmod 0660' not in einkd_rc:
+        raise RuntimeError('E-Ink debugfs nodes lack the 0660 handover')
+    if b'/sys/kernel/debug/eink_debug/clean_a2' not in einkd:
+        raise RuntimeError('E-Ink daemon does not mirror auto-clean to clean_a2')
+    print('PASS: xrz_debugfs handover for anti-flicker, animation and auto-clean')
     if b'Landroidx/core/animation/PlatformDurationScaleBridge;' not in dex(sysui_apk):
         raise RuntimeError('SystemUI AndroidX animation scale bridge missing')
     print('PASS: SystemUI AndroidX animation scale bridge')

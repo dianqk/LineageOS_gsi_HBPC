@@ -197,17 +197,37 @@ adb logcat -s SurfaceFlinger | grep EinkLayerMode   # "[InputMethod#...] mode=0x
 Patches: [`vendor_a9_services/0001-HiBreak-Pro-Color.patch`](patches/hibreak/vendor_a9_services/0001-HiBreak-Pro-Color.patch)
 (`a9_eink_daemon.rc`), [`system_sepolicy/0001-HiBreak-Pro-Color.patch`](patches/hibreak/system_sepolicy/0001-HiBreak-Pro-Color.patch).
 
-`a9_eink_server` only sets `vendor.xrz.*` properties (through the property service) and
-writes the two `lm3630a` frontlight nodes, so it runs as `system` instead of `root`.
-init hands it the nodes (`chown system system`, mode 0660) at `post-fs-data`; SELinux
-lets init change their attributes. It still accepts only uid 1000 clients, and only the
-commands the E-Ink app sends: `lights` (each lamp 0-220), `au_br0/1`, `an_fl0/1`,
-`clean<N>` and `scroll0/1`. Waveform profiles, repaints and clears go to SurfaceFlinger.
-With `persist.debug.hibreak.einkd_root=1`, the system instance is replaced by the
-previous root instance once boot completes.
+`a9_eink_server` sets `vendor.xrz.*` properties (through the property service), writes
+the two `lm3630a` frontlight nodes and mirrors auto-clean to the kernel `clean_a2`
+node, so it runs as `system` instead of `root`. init hands it the nodes (`chown system
+system`, mode 0660) at `post-fs-data`; SELinux lets init change their attributes. It
+still accepts only uid 1000 clients, and only the commands the E-Ink app sends: `lights`
+(each lamp 0-220), `au_br0/1`, `an_fl0/1`, `clean<N>` and `scroll0/1`. Waveform profiles,
+repaints and clears go to SurfaceFlinger. With `persist.debug.hibreak.einkd_root=1`, the
+system instance is replaced by the previous root instance once boot completes.
 
 ```sh
 adb shell ps -A -o USER,NAME | grep a9_eink_server     # system
 adb shell ls -l /sys/devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_*_light
 adb logcat -s HiBreakEinkService                      # errors only (rejected commands, node writes)
+```
+
+## Kernel E-Ink debug controls
+
+Patches: [`system_sepolicy/0001-HiBreak-Pro-Color.patch`](patches/hibreak/system_sepolicy/0001-HiBreak-Pro-Color.patch)
+and [`vendor_a9_services/0001-HiBreak-Pro-Color.patch`](patches/hibreak/vendor_a9_services/0001-HiBreak-Pro-Color.patch)
+(`a9_eink_daemon.rc`, `eink_daemon.c`).
+
+The vendor composer writes `/sys/kernel/debug/eink_debug/anti_flicker` and
+`eink_animation` on every relevant commit; the E-Ink daemon mirrors the per-app
+auto-clean state to `clean_a2`. These nodes are `0444 root:root` by default, so the
+writes failed and anti-flicker stayed off for every fast waveform. The GSI labels
+`/sys/kernel/debug/eink_debug` as `xrz_debugfs`, lets the composer and daemon write
+it, and hands `anti_flicker`, `eink_animation` and `clean_a2` to `system:system`
+mode 0660 in `on fs` before the composer starts.
+
+```sh
+adb shell ls -lZ /sys/kernel/debug/eink_debug/{anti_flicker,eink_animation,clean_a2}
+adb shell cat /sys/kernel/debug/eink_debug/anti_flicker   # 1 while anti-flicker is on
+adb shell logcat -b all -d | grep -E 'error writing to /sys/kernel/debug/eink_debug|avc:.*(eink_debug|xrz_debugfs)'
 ```

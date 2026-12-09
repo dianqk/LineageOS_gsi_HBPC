@@ -5,16 +5,18 @@ Subject: [PATCH] HiBreak Pro Color: Android 16 system/sepolicy essentials
 Ported from the validated 22.2 baseline; keep the existing kernel/vendor.
 Mark hibreak_einkd as coredomain (system executable started by init) and drop the unused pm.boot. property relabel.
 Let init chown/chmod the frontlight nodes (hibreak_frontlight_sysfs setattr) for the system-user E-Ink daemon.
+Add the xrz_debugfs type and rules so the vendor composer and E-Ink daemon can write the kernel eink_debug controls.
 ---
-
 diff --git a/prebuilts/api/202504/private/bigme_xrz.te b/prebuilts/api/202504/private/bigme_xrz.te
 new file mode 100644
-index 0000000..2efcec8
+index 0000000..e46978d
 --- /dev/null
 +++ b/prebuilts/api/202504/private/bigme_xrz.te
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# Bridge the Android 12 vendor composer to the restored platform XRZ types.
 +allow hal_graphics_composer_server xrz_system_file:file r_file_perms;
++allow hal_graphics_composer_server xrz_debugfs:dir search;
++allow hal_graphics_composer_server xrz_debugfs:file rw_file_perms;
 +get_prop(hal_graphics_composer_server, vendor_xrz_prop)
 +set_prop(hal_graphics_composer_server, vendor_xrz_prop)
 +
@@ -34,10 +36,10 @@ index 0b3e7f4..6f2c1e4 100644
 +
 +/system/bin/a9_eink_server u:object_r:hibreak_einkd_exec:s0
 diff --git a/prebuilts/api/202504/private/genfs_contexts b/prebuilts/api/202504/private/genfs_contexts
-index 0a0c9cb..0ee12f6 100644
+index 0a0c9cb..00f8fa6 100644
 --- a/prebuilts/api/202504/private/genfs_contexts
 +++ b/prebuilts/api/202504/private/genfs_contexts
-@@ -344,3 +344,8 @@ genfscon bpf /netd_shared u:object_r:fs_bpf_netd_shared:s0
+@@ -344,3 +344,10 @@ genfscon bpf /netd_shared u:object_r:fs_bpf_netd_shared:s0
  genfscon bpf /tethering u:object_r:fs_bpf_tethering:s0
  genfscon bpf /vendor u:object_r:fs_bpf_vendor:s0
  genfscon bpf /uprobestats u:object_r:fs_bpf_uprobestats:s0
@@ -46,12 +48,14 @@ index 0a0c9cb..0ee12f6 100644
 +genfscon sysfs /devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_cold_light u:object_r:hibreak_frontlight_sysfs:s0
 +
 +genfscon sysfs /devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_warm_light u:object_r:hibreak_frontlight_sysfs:s0
++
++genfscon debugfs /eink_debug u:object_r:xrz_debugfs:s0
 diff --git a/prebuilts/api/202504/private/hibreak_einkd.te b/prebuilts/api/202504/private/hibreak_einkd.te
 new file mode 100644
-index 0000000..b9d28ce
+index 0000000..243134f
 --- /dev/null
 +++ b/prebuilts/api/202504/private/hibreak_einkd.te
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,22 @@
 +type hibreak_einkd, domain, coredomain;
 +type hibreak_einkd_exec, exec_type, file_type, system_file_type;
 +type hibreak_frontlight_sysfs, fs_type, sysfs_type;
@@ -67,6 +71,11 @@ index 0000000..b9d28ce
 +allow hibreak_einkd hibreak_frontlight_sysfs:file rw_file_perms;
 +# init hands the frontlight nodes to the daemon's system user on boot.
 +allow init hibreak_frontlight_sysfs:file { getattr setattr };
++
++allow hibreak_einkd xrz_debugfs:dir search;
++allow hibreak_einkd xrz_debugfs:file rw_file_perms;
++allow init xrz_debugfs:dir search;
++allow init xrz_debugfs:file { getattr setattr };
 +
 +write_logd(hibreak_einkd)
 diff --git a/prebuilts/api/202504/private/property_contexts b/prebuilts/api/202504/private/property_contexts
@@ -87,21 +96,24 @@ index ff877c9..369e02a 100644
 +ro.bigme.force_client_composition u:object_r:surfaceflinger_prop:s0 exact bool
 diff --git a/prebuilts/api/202504/public/bigme_xrz.te b/prebuilts/api/202504/public/bigme_xrz.te
 new file mode 100644
-index 0000000..4afe645
+index 0000000..48542bb
 --- /dev/null
 +++ b/prebuilts/api/202504/public/bigme_xrz.te
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +# Factory vendor-facing XRZ types. Android 16 public policy defines types only.
 +type xrz_system_file, file_type, system_file_type, mlstrustedobject;
++type xrz_debugfs, fs_type, debugfs_type, mlstrustedobject;
 +system_public_prop(vendor_xrz_prop)
 diff --git a/private/bigme_xrz.te b/private/bigme_xrz.te
 new file mode 100644
-index 0000000..2efcec8
+index 0000000..e46978d
 --- /dev/null
 +++ b/private/bigme_xrz.te
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# Bridge the Android 12 vendor composer to the restored platform XRZ types.
 +allow hal_graphics_composer_server xrz_system_file:file r_file_perms;
++allow hal_graphics_composer_server xrz_debugfs:dir search;
++allow hal_graphics_composer_server xrz_debugfs:file rw_file_perms;
 +get_prop(hal_graphics_composer_server, vendor_xrz_prop)
 +set_prop(hal_graphics_composer_server, vendor_xrz_prop)
 +
@@ -121,10 +133,10 @@ index bc79eeb..48e9758 100644
 +
 +/system/bin/a9_eink_server u:object_r:hibreak_einkd_exec:s0
 diff --git a/private/genfs_contexts b/private/genfs_contexts
-index e25bb9b..96d2441 100644
+index e25bb9b..7ca9945 100644
 --- a/private/genfs_contexts
 +++ b/private/genfs_contexts
-@@ -355,3 +355,8 @@ genfscon bpf /netd_shared u:object_r:fs_bpf_netd_shared:s0
+@@ -355,3 +355,10 @@ genfscon bpf /netd_shared u:object_r:fs_bpf_netd_shared:s0
  genfscon bpf /tethering u:object_r:fs_bpf_tethering:s0
  genfscon bpf /vendor u:object_r:fs_bpf_vendor:s0
  genfscon bpf /uprobestats u:object_r:fs_bpf_uprobestats:s0
@@ -133,12 +145,14 @@ index e25bb9b..96d2441 100644
 +genfscon sysfs /devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_cold_light u:object_r:hibreak_frontlight_sysfs:s0
 +
 +genfscon sysfs /devices/platform/11d01000.i2c7/i2c-7/7-0036/lm3630a_warm_light u:object_r:hibreak_frontlight_sysfs:s0
++
++genfscon debugfs /eink_debug u:object_r:xrz_debugfs:s0
 diff --git a/private/hibreak_einkd.te b/private/hibreak_einkd.te
 new file mode 100644
-index 0000000..b9d28ce
+index 0000000..243134f
 --- /dev/null
 +++ b/private/hibreak_einkd.te
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,22 @@
 +type hibreak_einkd, domain, coredomain;
 +type hibreak_einkd_exec, exec_type, file_type, system_file_type;
 +type hibreak_frontlight_sysfs, fs_type, sysfs_type;
@@ -154,6 +168,11 @@ index 0000000..b9d28ce
 +allow hibreak_einkd hibreak_frontlight_sysfs:file rw_file_perms;
 +# init hands the frontlight nodes to the daemon's system user on boot.
 +allow init hibreak_frontlight_sysfs:file { getattr setattr };
++
++allow hibreak_einkd xrz_debugfs:dir search;
++allow hibreak_einkd xrz_debugfs:file rw_file_perms;
++allow init xrz_debugfs:dir search;
++allow init xrz_debugfs:file { getattr setattr };
 +
 +write_logd(hibreak_einkd)
 diff --git a/private/property_contexts b/private/property_contexts
@@ -174,10 +193,11 @@ index b325c2f..751c47c 100644
 +ro.bigme.force_client_composition u:object_r:surfaceflinger_prop:s0 exact bool
 diff --git a/public/bigme_xrz.te b/public/bigme_xrz.te
 new file mode 100644
-index 0000000..4afe645
+index 0000000..48542bb
 --- /dev/null
 +++ b/public/bigme_xrz.te
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +# Factory vendor-facing XRZ types. Android 16 public policy defines types only.
 +type xrz_system_file, file_type, system_file_type, mlstrustedobject;
++type xrz_debugfs, fs_type, debugfs_type, mlstrustedobject;
 +system_public_prop(vendor_xrz_prop)
