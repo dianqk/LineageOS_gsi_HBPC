@@ -723,7 +723,7 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
         raise RuntimeError('E-Ink service lacks MANAGE_ACTIVITY_TASKS')
     for token in [b'Lnet/dianqk/hibreak/eink/ForegroundAppResolver;',
                   b'registerTaskStackListener', b'getAllRootTaskInfosOnDisplay']:
-        if token not in controls:
+        if token not in controls_dex:
             raise RuntimeError('ActivityTaskManager foreground detection missing: ' + repr(token))
     print('PASS: ActivityTaskManager foreground app detection')
     for requirement in [r"^(?:minSdkVersion|sdkVersion):'35'$", r"^targetSdkVersion:'35'$"]:
