@@ -775,7 +775,7 @@ index b48c6b1..19f7a13 100644
      // Numbers from 1000 to 1047 are currently used for backdoors. The code
      // in onTransact verifies that the user is root, and has access to use SF.
      if (code >= 1000 && code <= 1047) {
-@@ -7178,6 +7189,60 @@ status_t SurfaceFlinger::CheckTransactCodeCredentials(uint32_t code) {
+@@ -7178,6 +7189,55 @@ status_t SurfaceFlinger::CheckTransactCodeCredentials(uint32_t code) {
  #pragma clang diagnostic pop
  }
  
@@ -813,10 +813,6 @@ index b48c6b1..19f7a13 100644
 +    // instead of the stock default 3. Explicit other dither selections bypass it.
 +    bool ok = set("vendor.xrz.hwc.color_restoration_suppoort",
 +                  (stockFast || mode == 180 || hd256) ? "1" : "0");
-+    ok &= set("vendor.xrz.regal_support", "1");
-+    ok &= set("vendor.xrz.enable_gpu_image_process", "1");
-+    ok &= set("vendor.xrz.hwc_idle", "1");
-+    ok &= set("vendor.xrz.disable_inputmethod_fullscreen", "1");
 +    ok &= set("vendor.xrz.disable_cursor_blink", (mode == 180 || hd256) ? "1" : "0");
 +    ok &= set("vendor.xrz.global_contrast", std::to_string(contrast));
 +    ok &= set("vendor.xrz.global_color_enhance", std::to_string(enhance));
@@ -824,7 +820,6 @@ index b48c6b1..19f7a13 100644
 +    ok &= set("vendor.xrz.gray_256_dither", hd256 ? "4" : "0");
 +    ok &= set("vendor.xrz.gpu_dither", std::to_string(gpu));
 +    ok &= set("vendor.xrz.color_restoration_enabled", color ? "1" : "0");
-+    ok &= set("vendor.xrz.hwc.image_smoothing_suppoort", "0");
 +    ok &= set("persist.vendor.xrz.gpu_dither", std::to_string(gpu));
 +    ok &= set("vendor.xrz.gsi_render_profile", profile);
 +    ok &= set("vendor.xrz.global_refresh_mode", std::to_string(static_cast<int32_t>(packed)));

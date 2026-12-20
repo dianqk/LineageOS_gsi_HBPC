@@ -7,6 +7,7 @@ Ship only the VNDK 31 snapshot used by the HiBreak Pro Color vendor.
 Run the XRZ composer at 120 Hz like stock 3.4.6 (persist.vendor.xrz.fps=120) and render at 40 Hz by default (config_defaultRefreshRate).
 The white default wallpaper is overlaid only where the framework ships one (nodpi, sw600dp-nodpi, sw720dp-nodpi); the five density/television copies are gone.
 The white wallpaper is also overlaid at hdpi, xhdpi, xxhdpi and xxxhdpi: vendor/lineage/overlay/common ships its own wallpaper at those densities, and on this 300 dpi panel its xhdpi copy was chosen over nodpi. config_wallpaperCropperPackage names com.android.wallpaper (ThemePicker); the phh value com.android.wallpaperpicker is not installed.
+Set evidenced stock XRZ capabilities at boot; leave runtime HWC idle state to its owner.
 ---
 
 diff --git a/bigme-device/Android.bp b/bigme-device/Android.bp
@@ -60,10 +61,10 @@ index 0000000..f9f473e
 +/eink_key
 diff --git a/bigme-display/display.mk b/bigme-display/display.mk
 new file mode 100644
-index 0000000..a3b3b1d
+index 0000000..6c84031
 --- /dev/null
 +++ b/bigme-display/display.mk
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,21 @@
 +# HiBreak Pro Color display/input compatibility, retained after debug cleanup.
 +PRODUCT_COPY_FILES += \
 +    device/phh/treble/bigme-display/eink_key:$(TARGET_COPY_OUT_SYSTEM)/eink_key \
@@ -79,7 +80,12 @@ index 0000000..a3b3b1d
 +    ro.vendor.xrz.screen_type=61 \
 +    ro.vendor.xrz.support_eink_animation=1 \
 +    ro.vendor.xrz.support_follow_system_rotate=1 \
-+    vendor.xrz.disable_eink_vsync=1
++    vendor.xrz.disable_eink_vsync=1 \
++    vendor.xrz.regal_support=1 \
++    vendor.xrz.disable_inputmethod_fullscreen=1 \
++    vendor.xrz.hwc.image_smoothing_suppoort=0 \
++    vendor.xrz.hwc.color_restoration_suppoort=1 \
++    vendor.xrz.enable_gpu_image_process=1
 diff --git a/bigme-display/elan_ktf.idc b/bigme-display/elan_ktf.idc
 new file mode 100644
 index 0000000..4bb7abf

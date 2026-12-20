@@ -54,6 +54,11 @@ with tempfile.TemporaryDirectory(prefix='hibreak-image-') as directory:
                 'ro.build.user': 'hibreak', 'ro.build.host': 'local', 'ro.build.tags': 'release-keys',
                 'ro.bigme.force_client_composition': 'true',
                 'persist.vendor.xrz.fps': '120',
+                'vendor.xrz.disable_eink_vsync': '1', 'vendor.xrz.regal_support': '1',
+                'vendor.xrz.disable_inputmethod_fullscreen': '1',
+                'vendor.xrz.hwc.image_smoothing_suppoort': '0',
+                'vendor.xrz.hwc.color_restoration_suppoort': '1',
+                'vendor.xrz.enable_gpu_image_process': '1',
                 'ro.vendor.xrz.phy_rotation': '270', 'ro.vendor.xrz.screen_type': '61',
                 'debug.sf.nobootanimation': '1', 'ro.surface_flinger.supports_background_blur': '0',
                 'persist.accessibility.enabled_service':
