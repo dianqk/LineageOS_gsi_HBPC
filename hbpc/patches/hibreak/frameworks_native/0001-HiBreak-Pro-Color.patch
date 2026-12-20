@@ -7,6 +7,7 @@ E-Ink: cache the render profile (property serial, parse on change), compose acti
 E-Ink: Hyper keeps continuous tone unless the composer reports high-rate content (vendor.xrz.cur_fps >= persist.vendor.xrz.fps_high), like the stock framework; Hyper zeroes text ink, paper white and dark ink.
 
 Align the four stock runtime presets and color processing; preserve explicit app controls.
+Preserve legacy/Hyper render profiles and unwrap the application UID for layer eligibility.
 ---
 
 diff --git a/libs/renderengine/include/renderengine/DisplaySettings.h b/libs/renderengine/include/renderengine/DisplaySettings.h
@@ -34,10 +35,9 @@ index 280ec19..34a9a3f 100644
              lhs.outputDataspace == rhs.outputDataspace &&
 diff --git a/libs/renderengine/skia/EinkShader.h b/libs/renderengine/skia/EinkShader.h
 new file mode 100644
-index 0000000..f114fb8
 --- /dev/null
 +++ b/libs/renderengine/skia/EinkShader.h
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,243 @@
 +/* SPDX-License-Identifier: Apache-2.0 */
 +#pragma once
 +
@@ -61,6 +61,7 @@ index 0000000..f114fb8
 +
 +struct EinkRenderProfile {
 +    bool active = false;
++    bool stockColor = false;
 +    int gpu = 0, contrast = 0, gray = 0, text = 0, white = 0, dark = 0;
 +    int enhance = 0, brightness = 20;
 +};
@@ -83,6 +84,7 @@ index 0000000..f114fb8
 +        ((legacy || inkOnly || six) && p.gpu == 0 && p.contrast == 0 && p.gray == 0 && p.text == 0 && p.white == 0 && p.dark == 0 && p.enhance == 0 && p.brightness == 20)) {
 +        return {};
 +    }
++    p.stockColor = !legacy && !inkOnly && !six;
 +    p.active = true;
 +    return p;
 +}
@@ -161,6 +163,7 @@ index 0000000..f114fb8
 +        uniform shader inputImage;
 +        uniform shader colorTable;
 +        uniform int useColorTable;
++        uniform float legacyContrast;
 +        uniform int gpu;
 +        uniform int grayscale;
 +        uniform float textInk;
@@ -238,6 +241,8 @@ index 0000000..f114fb8
 +            if (textInk > 0.0 && c.a >= 0.999) rgb = deepenText(p, rgb);
 +            if (grayscale == 1) rgb = float3(dot(rgb, float3(0.2126, 0.7152, 0.0722)));
 +            if (useColorTable == 1) rgb = correctColor(rgb);
++            else if (legacyContrast > 0.0)
++                rgb = clamp((rgb - 0.5) * (1.0 + legacyContrast * 0.02) + 0.5, 0.0, 1.0);
 +            if (paperWhite > 0.0 || darkInk > 0.0) rgb = adjustPaper(rgb);
 +            if (gpu == 1) rgb = floor(rgb * 7.0 + magazineBayer(p)) / 7.0;
 +            if (gpu == 5) {
@@ -253,10 +258,13 @@ index 0000000..f114fb8
 +    }
 +    SkRuntimeShaderBuilder builder(effect.effect);
 +    builder.child("inputImage") = source->makeShader(SkSamplingOptions());
-+    auto table = einkColorTable(p);
-+    if (!table) { EINK_LOG_ONCE("EinkRender: color table allocation failed"); return false; }
-+    builder.child("colorTable") = table->makeShader(SkSamplingOptions(SkFilterMode::kLinear));
-+    builder.uniform("useColorTable") = p.gpu == 5 ? 0 : 1;
++    const bool useTable = p.stockColor && p.gpu != 5;
++    auto table = useTable ? einkColorTable(p) : nullptr;
++    if (useTable && !table) { EINK_LOG_ONCE("EinkRender: color table allocation failed"); return false; }
++    builder.child("colorTable") = table ? table->makeShader(SkSamplingOptions(SkFilterMode::kLinear))
++                                       : source->makeShader(SkSamplingOptions());
++    builder.uniform("useColorTable") = useTable ? 1 : 0;
++    builder.uniform("legacyContrast") = !p.stockColor && p.gpu != 5 ? static_cast<float>(p.contrast) : 0.0f;
 +    builder.uniform("gpu") = p.gpu;
 +    builder.uniform("grayscale") = p.gray;
 +    builder.uniform("textInk") = static_cast<float>(p.text) / 100.0f;

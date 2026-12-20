@@ -20,6 +20,7 @@ Change-Id: I61cc3ec23b46271f1e51b71240356df9edd6eecf
 EinkLayerMode is logged only when the sent mode changes (first IME layer, kill switch), not on every IME geometry write.
 
 Align the four stock runtime presets and color processing; preserve explicit app controls.
+Preserve legacy/Hyper render profiles and unwrap the application UID for layer eligibility.
 ---
  .../CompositionEngine/src/OutputLayer.cpp     | 27 +++++++++++++++++++
  1 file changed, 27 insertions(+)
@@ -125,7 +126,7 @@ index 3196752..ba7e443 100644
      inputInfo.ownerUid = gui::Uid{state.ownerUid};
      inputInfo.ownerPid = gui::Pid{state.ownerPid};
      uid = state.ownerUid;
-+    einkApplication = multiuser_get_app_id(state.ownerUid) >= AID_APP_START;
++    einkApplication = multiuser_get_app_id(state.ownerUid.val()) >= AID_APP_START;
      pid = state.ownerPid;
      changes = RequestedLayerState::Changes::Created;
      clientChanges = 0;
