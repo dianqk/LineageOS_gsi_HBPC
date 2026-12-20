@@ -13,6 +13,8 @@ Unused code removed: daemon commands no client sends (display, b/s/p, mode<N>, b
 Frontlight Day/Night: the selected scene is inverted (black fill, white text) instead of a thicker stroke, and both buttons use the same whole-pixel edge (round(density), 2px at 300dpi); the unselected button's 1px (dp(1) truncated) edge could disappear. The waveform/dither segmented choices use the same whole-pixel edge.
 Frontlight Day/Night and the panel segmented choices no longer align text baselines: the selected label's check mark falls back to Noto Sans Symbols (taller ascent than Roboto), so baseline alignment moved the unselected button 2px down and the group clipped its bottom edge. The Day/Night buttons also match the group height.
 Hand the kernel eink_debug controls to the system user and mirror auto-clean to clean_a2.
+
+Align the four stock runtime presets and color processing; preserve explicit app controls.
 ---
 diff --git a/README.md b/README.md
 index 28c42588d63d1b1f391838dc250a8a8205e368da..6fe082a99ee41fbea314fc230d8216b66c3cc854 100644
@@ -2794,10 +2796,10 @@ index 0000000000000000000000000000000000000000..d5505b6bd6c7047577894d2dbfe9243c
 +</resources>
 diff --git a/a9_accessibility_service/res/values-zh-rCN/eink_settings_strings.xml b/a9_accessibility_service/res/values-zh-rCN/eink_settings_strings.xml
 new file mode 100644
-index 0000000000000000000000000000000000000000..7234713e5ab2500dd20c93a5b8333ec10b8d6ce4
+index 0000000..26a27dc
 --- /dev/null
 +++ b/a9_accessibility_service/res/values-zh-rCN/eink_settings_strings.xml
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,50 @@
 +<resources>
 +    <string name="eink_settings">墨水屏设置</string>
 +    <string name="eink_back">返回</string>
@@ -2841,6 +2843,12 @@ index 0000000000000000000000000000000000000000..7234713e5ab2500dd20c93a5b8333ec1
 +    <string name="eink_service_on">已启用 · 打开无障碍设置</string>
 +    <string name="eink_service_off">未启用 · 打开无障碍设置</string>
 +    <string name="eink_close">关闭</string>
++    <string name="eink_daily">默认</string>
++    <string name="eink_picture">杂志</string>
++    <string name="eink_reading">漫画</string>
++    <string name="eink_video">视频</string>
++    <string name="eink_enhance">色彩增强</string>
++    <string name="eink_image_brightness">图像亮度</string>
 +</resources>
 diff --git a/a9_accessibility_service/res/values-zh-rCN/frontlight_strings.xml b/a9_accessibility_service/res/values-zh-rCN/frontlight_strings.xml
 new file mode 100644
@@ -3019,10 +3027,10 @@ index 0000000000000000000000000000000000000000..3faa2433b0b35e5baed04c92678e885f
 +</resources>
 diff --git a/a9_accessibility_service/res/values/eink_settings_strings.xml b/a9_accessibility_service/res/values/eink_settings_strings.xml
 new file mode 100644
-index 0000000000000000000000000000000000000000..bb30d9eebba3fd9675723edf98142f5d115c575f
+index 0000000..5b65bea
 --- /dev/null
 +++ b/a9_accessibility_service/res/values/eink_settings_strings.xml
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,76 @@
 +<resources>
 +    <string name="eink_settings">E-Ink settings</string>
 +    <string name="eink_back">Back</string>
@@ -3074,10 +3082,6 @@ index 0000000000000000000000000000000000000000..bb30d9eebba3fd9675723edf98142f5d
 +    <string name="eink_dither_gray" translatable="false">Enhanced gray (experimental)</string>
 +    <string name="eink_dither_help" translatable="false">Balance gray detail and grain.</string>
 +    <string name="eink_scene" translatable="false">Scene</string>
-+    <string name="eink_daily" translatable="false">Daily</string>
-+    <string name="eink_reading" translatable="false">Reading</string>
-+    <string name="eink_picture" translatable="false">Picture</string>
-+    <string name="eink_video" translatable="false">Video</string>
 +    <string name="eink_custom" translatable="false">Custom</string>
 +    <string name="eink_hd256" translatable="false">HD256</string>
 +    <string name="eink_hyper" translatable="false">Hyper</string>
@@ -3085,7 +3089,7 @@ index 0000000000000000000000000000000000000000..bb30d9eebba3fd9675723edf98142f5d
 +    <string name="eink_image" translatable="false">Image</string>
 +    <string name="eink_image_summary" translatable="false">Dithering, contrast and color</string>
 +    <string name="eink_contrast" translatable="false">Contrast</string>
-+    <string name="eink_contrast_help" translatable="false">0 keeps the original contrast.</string>
++    <string name="eink_contrast_help" translatable="false">20 is the factory baseline; 0 bypasses contrast correction.</string>
 +    <string name="eink_grayscale" translatable="false">Grayscale</string>
 +    <string name="eink_grayscale_help" translatable="false">Show this app in black and white.</string>
 +    <string name="eink_color_restore" translatable="false">Color recovery</string>
@@ -3096,6 +3100,12 @@ index 0000000000000000000000000000000000000000..bb30d9eebba3fd9675723edf98142f5d
 +    <string name="eink_image_compact_help" translatable="false">Changes apply to this app. Modes may manage some controls.</string>
 +    <string name="eink_cold_short" translatable="false">Cold</string>
 +    <string name="eink_warm_short" translatable="false">Warm</string>
++    <string name="eink_daily">Default</string>
++    <string name="eink_picture">Magazine</string>
++    <string name="eink_reading">Comic</string>
++    <string name="eink_video">Video</string>
++    <string name="eink_enhance">Color enhancement</string>
++    <string name="eink_image_brightness">Image brightness</string>
 +</resources>
 diff --git a/a9_accessibility_service/res/values/strings.xml b/a9_accessibility_service/res/values/strings.xml
 index 478ef1505cbeaee0ce4d88924006f0b58f336b9f..8acd9692965d1684508945d0fdb9bfe92a1d6647 100644
@@ -5189,10 +5199,10 @@ index 0000000000000000000000000000000000000000..0112bd30e4e8080d650a5b0c9fe92317
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanel.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanel.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..7bc277062ecb87884b43ee99a2b89a9e46a2dd75
+index 0000000..f53d99e
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkPanel.kt
-@@ -0,0 +1,208 @@
+@@ -0,0 +1,216 @@
 +package net.dianqk.hibreak.eink
 +
 +import android.content.Context
@@ -5282,7 +5292,7 @@ index 0000000000000000000000000000000000000000..7bc277062ecb87884b43ee99a2b89a9e
 +        }
 +        val controls = page()
 +        heading(controls, R.string.eink_scene)
-+        choices(controls, listOf(R.string.eink_daily, R.string.eink_reading, R.string.eink_picture, R.string.eink_video, R.string.eink_custom),
++        choices(controls, listOf(R.string.eink_daily, R.string.eink_picture, R.string.eink_reading, R.string.eink_video, R.string.eink_custom),
 +            { DisplayScene.selected(preferences, targetAppId)?.ordinal ?: 4 },
 +            { if (it < 4) DisplayScene.values()[it].apply(preferences, targetAppId) },
 +            { it < 4 || DisplayScene.selected(preferences, targetAppId) == null })
@@ -5319,6 +5329,12 @@ index 0000000000000000000000000000000000000000..7bc277062ecb87884b43ee99a2b89a9e
 +        image.slider(R.string.eink_contrast, 100, { ImageProfile.contrast(preferences, targetAppId) },
 +            { preferences.edit().putInt(ImageProfile.contrastKey(targetAppId), it).apply() }, defer = true, compact = true)
 +        val contrastRow = image.content.getChildAt(1)
++        image.slider(R.string.eink_enhance, 100, { ImageProfile.enhance(preferences, targetAppId) },
++            { preferences.edit().putInt(ImageProfile.enhanceKey(targetAppId), it).apply() }, defer = true, compact = true)
++        val enhanceRow = image.content.getChildAt(2)
++        image.slider(R.string.eink_image_brightness, 100, { ImageProfile.brightness(preferences, targetAppId) },
++            { preferences.edit().putInt(ImageProfile.brightnessKey(targetAppId), it).apply() }, defer = true, compact = true)
++        val brightnessRow = image.content.getChildAt(3)
 +        fun toggle(label: Int, read: () -> Boolean, write: (Boolean) -> Unit): View {
 +            var binding = false
 +            val control = MaterialSwitch(context).apply {
@@ -5342,6 +5358,8 @@ index 0000000000000000000000000000000000000000..7bc277062ecb87884b43ee99a2b89a9e
 +        }, LinearLayout.LayoutParams(-1, ui.dp(48)))
 +        image.note(context.getString(R.string.eink_image_compact_help))
 +        image.bindings += {
++            enhanceRow.visibility = if (waveform == WaveformMode.HYPER) View.GONE else View.VISIBLE
++            brightnessRow.visibility = enhanceRow.visibility
 +            contrastRow.visibility = if (waveform == WaveformMode.HYPER) View.GONE else View.VISIBLE
 +            colorRow.visibility = if (ImageProfile.usesColor(waveform)) View.VISIBLE else View.GONE
 +        }
@@ -5495,10 +5513,10 @@ index 0000000000000000000000000000000000000000..58100008098d42aece1ce02248b99b36
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkSettingsUi.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkSettingsUi.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..faed1812f75927782083e807360f5f24960c9ab6
+index 0000000..a4dbdba
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/EinkSettingsUi.kt
-@@ -0,0 +1,353 @@
+@@ -0,0 +1,357 @@
 +package net.dianqk.hibreak.eink
 +
 +import android.content.SharedPreferences
@@ -5648,8 +5666,8 @@ index 0000000000000000000000000000000000000000..faed1812f75927782083e807360f5f24
 +    }
 +
 +    fun scene(prefs: SharedPreferences, app: () -> String) {
-+        inlineChoice(R.string.eink_scene, listOf(R.string.eink_daily, R.string.eink_reading,
-+            R.string.eink_picture, R.string.eink_video),
++        inlineChoice(R.string.eink_scene, listOf(R.string.eink_daily, R.string.eink_picture,
++            R.string.eink_reading, R.string.eink_video),
 +            { DisplayScene.selected(prefs, app())?.ordinal ?: -1 },
 +            { DisplayScene.values()[it].apply(prefs, app()) })
 +    }
@@ -5679,6 +5697,10 @@ index 0000000000000000000000000000000000000000..faed1812f75927782083e807360f5f24
 +        contrastUi.slider(R.string.eink_contrast, 100, { ImageProfile.contrast(prefs, app()) },
 +            { prefs.edit().putInt(ImageProfile.contrastKey(app()), it).apply() }, defer = true)
 +        contrastUi.note(context.getString(R.string.eink_contrast_help))
++        contrastUi.slider(R.string.eink_enhance, 100, { ImageProfile.enhance(prefs, app()) },
++            { prefs.edit().putInt(ImageProfile.enhanceKey(app()), it).apply() }, defer = true)
++        contrastUi.slider(R.string.eink_image_brightness, 100, { ImageProfile.brightness(prefs, app()) },
++            { prefs.edit().putInt(ImageProfile.brightnessKey(app()), it).apply() }, defer = true)
 +        ui.heading(R.string.eink_reading_tools)
 +        ui.readingControls(prefs, app)
 +        ui.toggle(R.string.eink_grayscale, R.string.eink_grayscale_help,
@@ -6040,10 +6062,10 @@ index df6667d5cc3a7c0984bae64a893ce1f3e9e43144..401173a94d115d55de17ff2976ba9906
  import android.os.Looper
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/ImageProfile.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ImageProfile.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..f81855ea2040c43ea2a4689a93a4341c96b4cf72
+index 0000000..e593252
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ImageProfile.kt
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,75 @@
 +package net.dianqk.hibreak.eink
 +
 +import android.content.SharedPreferences
@@ -6057,16 +6079,20 @@ index 0000000000000000000000000000000000000000..f81855ea2040c43ea2a4689a93a4341c
 +    fun textKey(app: String) = "text_ink:package:$app"
 +    fun text(p: SharedPreferences, app: String) = p.getInt(textKey(app), 0).coerceIn(0, 100)
 +    fun contrastKey(app: String) = "contrast:package:$app"
++    fun enhanceKey(app: String) = "color_enhance:package:$app"
++    fun brightnessKey(app: String) = "image_brightness:package:$app"
++    fun enhance(p: SharedPreferences, app: String) = p.getInt(enhanceKey(app), 0).coerceIn(0, 100)
++    fun brightness(p: SharedPreferences, app: String) = p.getInt(brightnessKey(app), 20).coerceIn(0, 100)
 +    fun grayKey(app: String) = "grayscale:package:$app"
 +    fun colorKey(app: String) = "color_restore:package:$app"
 +    fun waveformKey(app: String) = "waveform:package:$app"
-+    fun contrast(p: SharedPreferences, app: String) = p.getInt(contrastKey(app), 0).coerceIn(0, 100)
++    fun contrast(p: SharedPreferences, app: String) = p.getInt(contrastKey(app), 20).coerceIn(0, 100)
 +    fun gray(p: SharedPreferences, app: String) = p.getBoolean(grayKey(app), false)
 +    fun color(p: SharedPreferences, app: String) = p.getBoolean(colorKey(app), false)
 +    fun waveform(p: SharedPreferences, app: String) =
 +        WaveformMode.fromValue(p.getInt(waveformKey(app), WaveformMode.NORMAL.value))
 +    fun belongsTo(app: String, key: String) = key == contrastKey(app) || key == grayKey(app) ||
-+        key == whiteKey(app) || key == darkKey(app) || key == textKey(app) || key == colorKey(app) || key == waveformKey(app) || key == DitherMode.key(app)
++        key == enhanceKey(app) || key == brightnessKey(app) || key == whiteKey(app) || key == darkKey(app) || key == textKey(app) || key == colorKey(app) || key == waveformKey(app) || key == DitherMode.key(app)
 +    fun usesColor(mode: WaveformMode) = mode == WaveformMode.NORMAL || mode == WaveformMode.FAST
 +    fun controlsDither(p: SharedPreferences, app: String): Boolean {
 +        val mode = waveform(p, app)
@@ -6075,51 +6101,52 @@ index 0000000000000000000000000000000000000000..f81855ea2040c43ea2a4689a93a4341c
 +    }
 +}
 +
-+enum class DisplayScene(val mode: WaveformMode, val contrast: Int, val scrolling: Boolean) {
-+    DAILY(WaveformMode.NORMAL, 0, false),
-+    READING(WaveformMode.REGAL, 10, true),
-+    PICTURE(WaveformMode.HD256, 0, true),
-+    // Factory video preset: Fast with auto-clean and anti-flicker. Its contrast and
-+    // brightness 20 are the factory baseline for every app (our 0), and colour
-+    // enhancement is ignored in Fast. Hyper stays a manual waveform choice.
-+    VIDEO(WaveformMode.FAST, 0, false);
++/** Stock scene values; enum names remain stable for existing callers. */
++enum class DisplayScene(val mode: WaveformMode, val contrast: Int, val enhance: Int,
++        val dither: DitherMode, val autoClean: Boolean) {
++    DAILY(WaveformMode.NORMAL, 20, 0, DitherMode.PICTURE_2, true),
++    PICTURE(WaveformMode.HD256, 25, 50, DitherMode.GRAYSCALE, false),
++    READING(WaveformMode.REGAL, 30, 60, DitherMode.DEFAULT, false),
++    VIDEO(WaveformMode.FAST, 20, 0, DitherMode.PICTURE_2, true);
 +
 +    fun apply(p: SharedPreferences, app: String) {
 +        if (app.isEmpty()) return
-+        // One preferences transaction: observers always see a complete preset.
++        // Explicit scene selection replaces the complete profile in one transaction.
 +        p.edit().putInt(ImageProfile.waveformKey(app), mode.value)
-+            .putInt(DitherMode.key(app), 0)
++            .putInt(DitherMode.key(app), dither.value)
 +            .putInt(ImageProfile.contrastKey(app), contrast)
++            .putInt(ImageProfile.enhanceKey(app), enhance)
++            .putInt(ImageProfile.brightnessKey(app), 20)
 +            .putInt(ImageProfile.textKey(app), 0)
 +            .putInt(ImageProfile.whiteKey(app), 0).putInt(ImageProfile.darkKey(app), 0)
 +            .putBoolean(ImageProfile.grayKey(app), false)
 +            .putBoolean(ImageProfile.colorKey(app), false)
-+            .putBoolean(DisplayProfilePreferences.scrollOptimizationKey(app), scrolling)
-+            .putBoolean(DisplayProfilePreferences.autoCleanKey(app), this == DAILY || this == VIDEO)
-+            .putBoolean(DisplayProfilePreferences.antiFlickerKey(app), this == DAILY || this == VIDEO)
++            .putBoolean(DisplayProfilePreferences.scrollOptimizationKey(app), false)
++            .putBoolean(DisplayProfilePreferences.autoCleanKey(app), autoClean)
++            .putBoolean(DisplayProfilePreferences.antiFlickerKey(app), autoClean)
 +            .putInt(DisplayProfilePreferences.cleanFrequencyKey(app), 0).apply()
 +    }
 +
 +    companion object {
-+        // Derived from settings so later edits show Custom rather than a stale label.
 +        fun selected(p: SharedPreferences, app: String): DisplayScene? = values().firstOrNull {
 +            ImageProfile.waveform(p, app) == it.mode && ImageProfile.contrast(p, app) == it.contrast &&
++                ImageProfile.enhance(p, app) == it.enhance && ImageProfile.brightness(p, app) == 20 &&
 +                ImageProfile.white(p, app) == 0 && ImageProfile.dark(p, app) == 0 &&
 +                ImageProfile.text(p, app) == 0 && !ImageProfile.gray(p, app) && !ImageProfile.color(p, app) &&
-+                DitherMode.read(p, app) == DitherMode.DEFAULT &&
-+                DisplayProfilePreferences.scrollOptimization(p, app) == it.scrolling &&
-+                DisplayProfilePreferences.autoClean(p, app) == (it == DAILY || it == VIDEO) &&
-+                DisplayProfilePreferences.antiFlicker(p, app) == (it == DAILY || it == VIDEO) &&
++                DitherMode.read(p, app) == it.dither &&
++                !DisplayProfilePreferences.scrollOptimization(p, app) &&
++                DisplayProfilePreferences.autoClean(p, app) == it.autoClean &&
++                DisplayProfilePreferences.antiFlicker(p, app) == it.autoClean &&
 +                DisplayProfilePreferences.cleanFrequency(p, app) == 0
 +        }
 +    }
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/RefreshModeManager.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/RefreshModeManager.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..f64befe08c475801dee295e8eaf032e16ab1e840
+index 0000000..4a6e77a
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/RefreshModeManager.kt
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,85 @@
 +package net.dianqk.hibreak.eink
 +
 +import android.content.SharedPreferences
@@ -6146,7 +6173,7 @@ index 0000000000000000000000000000000000000000..f64befe08c475801dee295e8eaf032e1
 +    companion object {
 +        fun fromValue(value: Int) = values().firstOrNull { it.value == value } ?: DEFAULT
 +        fun key(appId: String) = "dither:package:$appId"
-+        fun read(prefs: SharedPreferences, appId: String) = fromValue(prefs.getInt(key(appId), 0))
++        fun read(prefs: SharedPreferences, appId: String) = fromValue(prefs.getInt(key(appId), if (ImageProfile.usesColor(ImageProfile.waveform(prefs, appId))) 3 else 0))
 +    }
 +}
 +
@@ -6199,8 +6226,10 @@ index 0000000000000000000000000000000000000000..f64befe08c475801dee295e8eaf032e1
 +        val text = ImageProfile.text(sharedPreferences, currentAppId)
 +        val white = ImageProfile.white(sharedPreferences, currentAppId)
 +        val dark = ImageProfile.dark(sharedPreferences, currentAppId)
++        val enhance = ImageProfile.enhance(sharedPreferences, currentAppId)
++        val brightness = ImageProfile.brightness(sharedPreferences, currentAppId)
 +        val dither = DitherMode.read(sharedPreferences, currentAppId)
-+        commandRunner.runCommands(arrayOf("profile ${currentWaveform.value} ${dither.value} $contrast ${if (gray) 1 else 0} ${if (color) 1 else 0} $text $white $dark"))
++        commandRunner.runCommands(arrayOf("profile ${currentWaveform.value} ${dither.value} $contrast ${if (gray) 1 else 0} ${if (color) 1 else 0} $text $white $dark $enhance $brightness"))
 +    }
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/ScrollSettling.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/ScrollSettling.kt
@@ -6793,7 +6822,7 @@ index 0000000000000000000000000000000000000000..87ca0ea8a2726549f38381bcfe393d6f
 +}
 diff --git a/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/UnixSocketCommandRunner.kt b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/UnixSocketCommandRunner.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..ed418f0aed52b870e4f9bf7695daa117c3913357
+index 0000000..9dbfa6f
 --- /dev/null
 +++ b/a9_accessibility_service/src/net/dianqk/hibreak/eink/command_runners/UnixSocketCommandRunner.kt
 @@ -0,0 +1,101 @@
@@ -6855,7 +6884,7 @@ index 0000000000000000000000000000000000000000..ed418f0aed52b870e4f9bf7695daa117
 +                check(sf.transact(1112, data, reply, 0))
 +            } else {
 +                val fields = command.split(' ').drop(1).map(String::toInt)
-+                check(fields.size == 8)
++                check(fields.size == 10)
 +                fields.forEach(data::writeInt)
 +                check(sf.transact(1111, data, reply, 0))
 +                val status = reply.readInt()

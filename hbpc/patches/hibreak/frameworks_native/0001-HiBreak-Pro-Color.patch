@@ -5,6 +5,8 @@ Subject: [PATCH] HiBreak Pro Color: Android 16 frameworks/native essentials
 Ported from the validated 22.2 baseline; keep the existing kernel/vendor.
 E-Ink: cache the render profile (property serial, parse on change), compose active profiles into a scratch surface instead of snapshotting the output buffer, log shader failures once, and write profile properties off the main thread only when they change.
 E-Ink: Hyper keeps continuous tone unless the composer reports high-rate content (vendor.xrz.cur_fps >= persist.vendor.xrz.fps_high), like the stock framework; Hyper zeroes text ink, paper white and dark ink.
+
+Align the four stock runtime presets and color processing; preserve explicit app controls.
 ---
 
 diff --git a/libs/renderengine/include/renderengine/DisplaySettings.h b/libs/renderengine/include/renderengine/DisplaySettings.h
@@ -32,10 +34,10 @@ index 280ec19..34a9a3f 100644
              lhs.outputDataspace == rhs.outputDataspace &&
 diff --git a/libs/renderengine/skia/EinkShader.h b/libs/renderengine/skia/EinkShader.h
 new file mode 100644
-index 0000000..0c6650f
+index 0000000..f114fb8
 --- /dev/null
 +++ b/libs/renderengine/skia/EinkShader.h
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,235 @@
 +/* SPDX-License-Identifier: Apache-2.0 */
 +#pragma once
 +
@@ -51,12 +53,16 @@ index 0000000..0c6650f
 +#include <log/log.h>
 +#include <atomic>
 +#include <cstdio>
++#include <cmath>
++#include <algorithm>
++#include <SkBitmap.h>
 +
 +namespace android::renderengine::skia {
 +
 +struct EinkRenderProfile {
 +    bool active = false;
 +    int gpu = 0, contrast = 0, gray = 0, text = 0, white = 0, dark = 0;
++    int enhance = 0, brightness = 20;
 +};
 +
 +// Accepts the three, four and six field forms written by SurfaceFlinger. Anything
@@ -66,12 +72,15 @@ index 0000000..0c6650f
 +    char extra;
 +    const bool legacy = std::sscanf(profile.c_str(), "%d %d %d %c", &p.gpu, &p.contrast, &p.gray, &extra) == 3;
 +    const bool inkOnly = !legacy && std::sscanf(profile.c_str(), "%d %d %d %d %c", &p.gpu, &p.contrast, &p.gray, &p.text, &extra) == 4;
-+    if ((!legacy && !inkOnly && std::sscanf(profile.c_str(), "%d %d %d %d %d %d %c",
-+            &p.gpu, &p.contrast, &p.gray, &p.text, &p.white, &p.dark, &extra) != 6) ||
++    const bool six = !legacy && !inkOnly && std::sscanf(profile.c_str(), "%d %d %d %d %d %d %c",
++            &p.gpu, &p.contrast, &p.gray, &p.text, &p.white, &p.dark, &extra) == 6;
++    if ((!legacy && !inkOnly && !six && std::sscanf(profile.c_str(), "%d %d %d %d %d %d %d %d %c",
++            &p.gpu, &p.contrast, &p.gray, &p.text, &p.white, &p.dark, &p.enhance, &p.brightness, &extra) != 8) ||
++        p.enhance < 0 || p.enhance > 100 || p.brightness < 0 || p.brightness > 100 ||
 +        (p.gpu != 0 && p.gpu != 1 && p.gpu != 5) || p.contrast < 0 || p.contrast > 100 ||
 +        p.gray < 0 || p.gray > 1 || p.text < 0 || p.text > 100 ||
 +        p.white < 0 || p.white > 100 || p.dark < 0 || p.dark > 100 ||
-+        (p.gpu == 0 && p.contrast == 0 && p.gray == 0 && p.text == 0 && p.white == 0 && p.dark == 0)) {
++        ((legacy || inkOnly || six) && p.gpu == 0 && p.contrast == 0 && p.gray == 0 && p.text == 0 && p.white == 0 && p.dark == 0 && p.enhance == 0 && p.brightness == 20)) {
 +        return {};
 +    }
 +    p.active = true;
@@ -99,6 +108,46 @@ index 0000000..0c6650f
 +        if (!logged.exchange(true)) ALOGE(__VA_ARGS__);            \
 +    } while (0)
 +
++// Build the stock 64-cube color table from numeric profile parameters. The
++// 512x512 atlas holds eight tiles per row; no firmware asset is required.
++inline sk_sp<SkImage> einkColorTable(const EinkRenderProfile& p) {
++    static int lastContrast = -1, lastEnhance = -1, lastBrightness = -1;
++    static sk_sp<SkImage> cached;
++    if (cached && lastContrast == p.contrast && lastEnhance == p.enhance &&
++        lastBrightness == p.brightness) return cached;
++    SkBitmap bitmap;
++    if (!bitmap.tryAllocN32Pixels(512, 512)) return nullptr;
++    const float c = p.contrast == 0 ? 1.0f : p.contrast <= 20 ?
++            0.5f + (p.contrast - 1) / 38.0f : p.contrast <= 70 ?
++            1.0f + (p.contrast - 20) / 50.0f : 2.0f + (p.contrast - 70) / 30.0f;
++    const float exposure = p.brightness == 0 ? 0.0f : p.brightness <= 20 ?
++            -0.5f + (p.brightness - 1) / 38.0f : (p.brightness - 20) / 40.0f;
++    const float gain = std::exp2(exposure);
++    const float saturation = p.enhance == 0 ? 1.0f : p.enhance / 20.0f;
++    const float gamma = p.contrast < 21 ? 1.0f : 1.0f - 0.9f * (p.contrast - 21) / 79.0f;
++    const auto clamp = [](float v) { return std::clamp(v, 0.0f, 1.0f); };
++    float curve[64];
++    for (int i = 0; i < 64; ++i) curve[i] = clamp(std::pow(i / 63.0f, 1.0f / gamma) * gain);
++    for (int b = 0; b < 64; ++b) for (int g = 0; g < 64; ++g) for (int r = 0; r < 64; ++r) {
++        float red = curve[r];
++        float green = curve[g];
++        float blue = curve[b];
++        const float luma = 0.299f * red + 0.587f * green + 0.114f * blue;
++        if (luma > 0.001f) {
++            const float scale = ((luma - 0.5f) * c + 0.5f) / luma;
++            red = clamp(red * scale); green = clamp(green * scale); blue = clamp(blue * scale);
++        }
++        const float light = 0.299f * red + 0.587f * green + 0.114f * blue;
++        const auto channel = [&](float v) { return static_cast<unsigned>(clamp(light + (v - light) * saturation) * 255.0f); };
++        *bitmap.getAddr32((b % 8) * 64 + r, (b / 8) * 64 + g) =
++                SkPreMultiplyARGB(255, channel(red), channel(green), channel(blue));
++    }
++    bitmap.setImmutable();
++    cached = SkImages::RasterFromBitmap(bitmap);
++    lastContrast = p.contrast; lastEnhance = p.enhance; lastBrightness = p.brightness;
++    return cached;
++}
++
 +// Runs once per frame on the completed physical client target, never on virtual
 +// displays or screenshots. `source` holds the composed frame: normally a temporary
 +// image of a scratch surface that the layers were drawn into, so no copy is made.
@@ -106,13 +155,13 @@ index 0000000..0c6650f
 +// drawing if the shader cannot be built.
 +inline bool applyEinkShader(SkSurface* target, sk_sp<SkImage> source, const EinkRenderProfile& p) {
 +    if (!p.active || !source) return false;
-+    // Reconstructed from the factory's embedded shader: HD256 quantizes RGB to
-+    // eight levels with ordered dithering; Hyper stretches then thresholds each
-+    // channel. Use a generated 8x8 Bayer pattern, not a proprietary LUT/asset.
++    // Color correction and ordered dithering follow the factory client-target pass.
++    // Hyper retains its existing high-rate threshold path.
 +    static const auto effect = SkRuntimeEffect::MakeForShader(SkString(R"(
 +        uniform shader inputImage;
++        uniform shader colorTable;
++        uniform int useColorTable;
 +        uniform int gpu;
-+        uniform float contrast;
 +        uniform int grayscale;
 +        uniform float textInk;
 +        uniform float paperWhite;
@@ -152,7 +201,7 @@ index 0000000..0c6650f
 +            float deepen = 0.6 * darkInk * neutral * (1.0 - smoothstep(0.25, 0.6, luminance));
 +            return mix(rgb * (1.0 - deepen), float3(1.0), lift);
 +        }
-+        float bayer(float2 p) {
++        float hyperBayer(float2 p) {
 +            float x = mod(floor(p.x), 8.0);
 +            float y = mod(floor(p.y), 8.0);
 +            float rank = 0.0;
@@ -163,19 +212,37 @@ index 0000000..0c6650f
 +            }
 +            return (float(rank) + 0.5) / 64.0;
 +        }
++        float magazineBayer(float2 p) {
++            float x = mod(floor(p.x), 48.0), y = mod(floor(p.y), 48.0);
++            float row = floor(y / 8.0);
++            float code = row == 0.0 ? 2565.0 : row == 1.0 ? 2570.0 : row == 2.0 ? 244.0 :
++                         row == 3.0 ? 245.0 : row == 4.0 ? 3930.0 : 3934.0;
++            float bias = mod(floor(code / exp2(floor(x / 8.0) * 2.0)), 4.0);
++            float value = 128.0 * mod(x, 2.0) + 16.0 * mod(floor(x / 2.0), 2.0) +
++                          8.0 * mod(floor(x / 4.0), 2.0) + 64.0 * mod(y, 2.0) +
++                          32.0 * mod(floor(y / 2.0), 2.0) + 4.0 * mod(floor(y / 4.0), 2.0) + bias;
++            return float(value) / 255.0;
++        }
++        float3 correctColor(float3 rgb) {
++            float slice = rgb.b * 63.0;
++            float lo = floor(slice), hi = min(lo + 1.0, 63.0);
++            float2 rg = rgb.rg * 63.0 + 0.5;
++            float2 uvLo = float2(mod(lo, 8.0), floor(lo / 8.0)) * 64.0 + rg;
++            float2 uvHi = float2(mod(hi, 8.0), floor(hi / 8.0)) * 64.0 + rg;
++            return clamp(mix(float3(colorTable.eval(uvLo).rgb), float3(colorTable.eval(uvHi).rgb), fract(slice)), 0.0, 1.0);
++        }
 +        half4 main(float2 p) {
 +            float4 c = float4(inputImage.eval(p));
 +            if (c.a <= 0.0) return half4(0.0);
 +            float3 rgb = clamp(c.rgb / c.a, 0.0, 1.0);
 +            if (textInk > 0.0 && c.a >= 0.999) rgb = deepenText(p, rgb);
 +            if (grayscale == 1) rgb = float3(dot(rgb, float3(0.2126, 0.7152, 0.0722)));
-+            rgb = clamp((rgb - 0.5) * (1.0 + contrast * 0.02) + 0.5, 0.0, 1.0);
++            if (useColorTable == 1) rgb = correctColor(rgb);
 +            if (paperWhite > 0.0 || darkInk > 0.0) rgb = adjustPaper(rgb);
-+            float threshold = bayer(p);
-+            if (gpu == 1) rgb = floor(rgb * 7.0 + threshold) / 7.0;
++            if (gpu == 1) rgb = floor(rgb * 7.0 + magazineBayer(p)) / 7.0;
 +            if (gpu == 5) {
 +                rgb = clamp((rgb - 0.125) / 0.75, 0.0, 1.0);
-+                rgb = step(float3(mix(0.005, 0.995, threshold)), rgb);
++                rgb = step(float3(mix(0.005, 0.995, hyperBayer(p))), rgb);
 +            }
 +            return half4(rgb * c.a, c.a);
 +        }
@@ -186,8 +253,11 @@ index 0000000..0c6650f
 +    }
 +    SkRuntimeShaderBuilder builder(effect.effect);
 +    builder.child("inputImage") = source->makeShader(SkSamplingOptions());
++    auto table = einkColorTable(p);
++    if (!table) { EINK_LOG_ONCE("EinkRender: color table allocation failed"); return false; }
++    builder.child("colorTable") = table->makeShader(SkSamplingOptions(SkFilterMode::kLinear));
++    builder.uniform("useColorTable") = p.gpu == 5 ? 0 : 1;
 +    builder.uniform("gpu") = p.gpu;
-+    builder.uniform("contrast") = static_cast<float>(p.contrast);
 +    builder.uniform("grayscale") = p.gray;
 +    builder.uniform("textInk") = static_cast<float>(p.text) / 100.0f;
 +    builder.uniform("paperWhite") = static_cast<float>(p.white) / 100.0f;
@@ -631,10 +701,10 @@ index 596890e..9a52113 100644
              return status;
 diff --git a/services/surfaceflinger/EinkDisplayProfile.h b/services/surfaceflinger/EinkDisplayProfile.h
 new file mode 100644
-index 0000000..1a8dc2b
+index 0000000..8952e06
 --- /dev/null
 +++ b/services/surfaceflinger/EinkDisplayProfile.h
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,22 @@
 +/* SPDX-License-Identifier: Apache-2.0 */
 +#pragma once
 +
@@ -651,12 +721,14 @@ index 0000000..1a8dc2b
 +    int32_t text = 0;
 +    int32_t white = 0;
 +    int32_t dark = 0;
++    int32_t enhance = 0;
++    int32_t brightness = 20;
 +    bool operator==(const EinkDisplayProfile&) const = default;
 +};
 +
 +} // namespace android
 diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
-index b48c6b1..a8a6ac4 100644
+index b48c6b1..19f7a13 100644
 --- a/services/surfaceflinger/SurfaceFlinger.cpp
 +++ b/services/surfaceflinger/SurfaceFlinger.cpp
 @@ -486,6 +486,9 @@ SurfaceFlinger::SurfaceFlinger(Factory& factory, SkipInitializationTag)
@@ -695,24 +767,28 @@ index b48c6b1..a8a6ac4 100644
      // Numbers from 1000 to 1047 are currently used for backdoors. The code
      // in onTransact verifies that the user is root, and has access to use SF.
      if (code >= 1000 && code <= 1047) {
-@@ -7178,6 +7189,44 @@ status_t SurfaceFlinger::CheckTransactCodeCredentials(uint32_t code) {
+@@ -7178,6 +7189,60 @@ status_t SurfaceFlinger::CheckTransactCodeCredentials(uint32_t code) {
  #pragma clang diagnostic pop
  }
  
 +status_t SurfaceFlinger::applyEinkDisplayProfile(const EinkDisplayProfile& p) {
-+    const auto [mode, dither, contrast, gray, restoration, text, white, dark] = p;
++    const auto [mode, dither, contrast, gray, restoration, text, white, dark, enhance, brightness] = p;
 +    const bool hyper = mode == 183;
 +    const bool hd256 = mode == static_cast<int32_t>(0x800000b1u) ||
 +            (mode == 177 && dither == 4);
 +    const int gpu = hyper ? 5 : hd256 ? 1 : 0;
 +    const bool color = restoration && (mode == 178 || mode == 179);
-+    const uint32_t packed = hyper ? 183u : hd256 ? 0x800000b1u :
++    // Stock HWC derives dither 3/6 from the raw Normal/Fast request when
++    // restoration support is enabled. Keep explicit alternative dither values.
++    const bool stockFast = (mode == 178 || mode == 179) && (dither == 3 || color);
++    const uint32_t packed = hyper ? 183u : hd256 ? 0x800000b1u : stockFast ?
++            static_cast<uint32_t>(mode) :
 +            static_cast<uint32_t>(mode) | (static_cast<uint32_t>(dither) << 29);
 +    // Hyper is a fast waveform: CompositionEngine also drops its dither pass for
 +    // low-rate content, and no ink/paper adjustment applies.
 +    const auto profile = hyper ? base::StringPrintf("%d 0 %d 0 0 0", gpu, gray)
-+                               : base::StringPrintf("%d %d %d %d %d %d", gpu, contrast, gray,
-+                                                    text, white, dark);
++                               : base::StringPrintf("%d %d %d %d %d %d %d %d", gpu, contrast, gray,
++                                                    text, white, dark, enhance, brightness);
 +    // Runs on the binder thread, serialized against concurrent profile calls. The XRZ
 +    // composer polls these values on each commit, so writing only the values that
 +    // differ keeps the result (and the write order below) while avoiding init round
@@ -725,8 +801,20 @@ index b48c6b1..a8a6ac4 100644
 +        ++written;
 +        return base::SetProperty(name, value);
 +    };
-+    // Disable the factory override when explicit app dithering is in use.
-+    bool ok = set("vendor.xrz.hwc.color_restoration_suppoort", color ? "1" : "0");
++    // Support gates the HWC Normal/Fast dither override; enabled chooses 6
++    // instead of the stock default 3. Explicit other dither selections bypass it.
++    bool ok = set("vendor.xrz.hwc.color_restoration_suppoort",
++                  (stockFast || mode == 180 || hd256) ? "1" : "0");
++    ok &= set("vendor.xrz.regal_support", "1");
++    ok &= set("vendor.xrz.enable_gpu_image_process", "1");
++    ok &= set("vendor.xrz.hwc_idle", "1");
++    ok &= set("vendor.xrz.disable_inputmethod_fullscreen", "1");
++    ok &= set("vendor.xrz.disable_cursor_blink", (mode == 180 || hd256) ? "1" : "0");
++    ok &= set("vendor.xrz.global_contrast", std::to_string(contrast));
++    ok &= set("vendor.xrz.global_color_enhance", std::to_string(enhance));
++    ok &= set("vendor.xrz.global_brightness_level", std::to_string(brightness));
++    ok &= set("vendor.xrz.gray_256_dither", hd256 ? "4" : "0");
++    ok &= set("vendor.xrz.gpu_dither", std::to_string(gpu));
 +    ok &= set("vendor.xrz.color_restoration_enabled", color ? "1" : "0");
 +    ok &= set("vendor.xrz.hwc.image_smoothing_suppoort", "0");
 +    ok &= set("persist.vendor.xrz.gpu_dither", std::to_string(gpu));
@@ -740,7 +828,7 @@ index b48c6b1..a8a6ac4 100644
  status_t SurfaceFlinger::onTransact(uint32_t code, const Parcel& data, Parcel* reply,
                                      uint32_t flags) {
      if (const status_t error = CheckTransactCodeCredentials(code); error != OK) {
-@@ -7687,6 +7736,54 @@ status_t SurfaceFlinger::onTransact(uint32_t code, const Parcel& data, Parcel* r
+@@ -7687,6 +7751,55 @@ status_t SurfaceFlinger::onTransact(uint32_t code, const Parcel& data, Parcel* r
                  reply->writeInt32(NO_ERROR);
                  return NO_ERROR;
              }
@@ -750,13 +838,14 @@ index b48c6b1..a8a6ac4 100644
 +                if (uid != AID_SYSTEM || !reply ||
 +                    !base::GetBoolProperty("ro.bigme.force_client_composition", false))
 +                    return PERMISSION_DENIED;
-+                int32_t mode, dither, contrast, gray, restoration, text = 0, white = 0, dark = 0;
++                int32_t mode, dither, contrast, gray, restoration, text = 0, white = 0, dark = 0, enhance = 0, brightness = 20;
 +                if (data.readInt32(&mode) != OK || data.readInt32(&dither) != OK ||
 +                    data.readInt32(&contrast) != OK || data.readInt32(&gray) != OK ||
 +                    data.readInt32(&restoration) != OK ||
 +                    (data.dataAvail() != 0 && data.readInt32(&text) != OK) ||
 +                    (data.dataAvail() != 0 && (data.readInt32(&white) != OK || data.readInt32(&dark) != OK)) ||
-+                    data.dataAvail() != 0 || text < 0 || text > 100 ||
++                    (data.dataAvail() != 0 && (data.readInt32(&enhance) != OK || data.readInt32(&brightness) != OK)) ||
++                    data.dataAvail() != 0 || enhance < 0 || enhance > 100 || brightness < 0 || brightness > 100 || text < 0 || text > 100 ||
 +                    white < 0 || white > 100 || dark < 0 || dark > 100 ||
 +                    !((mode >= 177 && mode <= 180) || mode == 183 ||
 +                      mode == static_cast<int32_t>(0x800000b1u)) ||
@@ -764,7 +853,7 @@ index b48c6b1..a8a6ac4 100644
 +                    gray < 0 || gray > 1 || restoration < 0 || restoration > 1)
 +                    return BAD_VALUE;
 +                const status_t status = applyEinkDisplayProfile({mode, dither, contrast, gray,
-+                                                                 restoration, text, white, dark});
++                                                                 restoration, text, white, dark, enhance, brightness});
 +                static_cast<void>(mScheduler->schedule([this]() FTL_FAKE_GUARD(kMainThreadContext) {
 +                    const auto display = FTL_FAKE_GUARD(mStateLock, getFrontInternalDisplayLocked());
 +                    if (display) {
@@ -795,7 +884,7 @@ index b48c6b1..a8a6ac4 100644
              // Introduce jank to HWC
              case 1046: {
                  int32_t jankDelayMs = 0;
-@@ -9524,7 +9621,11 @@ void SurfaceFlinger::sfdo_scheduleCommit() {
+@@ -9524,7 +9637,11 @@ void SurfaceFlinger::sfdo_scheduleCommit() {
  }
  
  void SurfaceFlinger::sfdo_forceClientComposition(bool enabled) {

@@ -300,12 +300,6 @@
     "feature": "xrz-anti-ghosting"
   },
   {
-    "project": "vendor/a9_services",
-    "patch": "patches/hibreak/device/vendor_a9_services/0003-reading-scene-clean-frequency.patch",
-    "category": "device",
-    "feature": "xrz-anti-ghosting"
-  },
-  {
     "project": "frameworks/native",
     "patch": "patches/hibreak/device/frameworks_native/0001-one-shot-gc16-clear.patch",
     "category": "device",

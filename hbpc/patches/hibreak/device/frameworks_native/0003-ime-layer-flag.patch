@@ -18,62 +18,117 @@ next IME geometry update, e.g. the next time the keyboard opens).
 Change-Id: I61cc3ec23b46271f1e51b71240356df9edd6eecf
 
 EinkLayerMode is logged only when the sent mode changes (first IME layer, kill switch), not on every IME geometry write.
+
+Align the four stock runtime presets and color processing; preserve explicit app controls.
 ---
  .../CompositionEngine/src/OutputLayer.cpp     | 27 +++++++++++++++++++
  1 file changed, 27 insertions(+)
 
 diff --git a/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp b/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
-index 191adba..59fa1b2 100644
+index b1e3250..f9aee15 100644
 --- a/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
 +++ b/services/surfaceflinger/CompositionEngine/src/OutputLayer.cpp
-@@ -15,6 +15,7 @@
+@@ -15,6 +15,8 @@
   */
  
  #include <DisplayHardware/Hal.h>
 +#include <android-base/properties.h>
++#include <cstdlib>
  #include <android-base/stringprintf.h>
  #include <compositionengine/DisplayColorProfile.h>
  #include <compositionengine/LayerFECompositionState.h>
-@@ -66,6 +67,16 @@ FloatRect reduce(const FloatRect& win, const Region& exclude) {
+@@ -66,6 +68,20 @@ FloatRect reduce(const FloatRect& win, const Region& exclude) {
      return Region(Rect{win}).subtract(exclude).getBounds().toFloatRect();
  }
  
-+// HiBreak E-Ink: per-layer XRZ mode word for the IME window, as the stock window manager
-+// sets it: input-method flag 0x400000 | input waveform 137 | PICTURE2 dither bits. 0 when
-+// the kill switch persist.debug.hibreak.ime_layer_flag=false; nullopt off this panel.
-+std::optional<uint32_t> einkImeLayerMode(const char* name) {
++// IME takes precedence over the foreground application's Regal request.
++std::optional<uint32_t> einkLayerMode(const char* name, bool application) {
 +    static const bool xrz = base::GetBoolProperty("ro.bigme.force_client_composition", false);
-+    if (!xrz || !name || strstr(name, "InputMethod") == nullptr) return std::nullopt;
-+    static base::CachedBoolProperty enabled("persist.debug.hibreak.ime_layer_flag");
-+    return enabled.Get(true) ? 0x60400089u : 0u;
++    if (!xrz) return std::nullopt;
++    if (name && strstr(name, "InputMethod") != nullptr) {
++        static base::CachedBoolProperty enabled("persist.debug.hibreak.ime_layer_flag");
++        return enabled.Get(true) ? 0x60400089u : 0u;
++    }
++    static base::CachedParsedProperty mode("vendor.xrz.global_refresh_mode", [](const char* value) {
++        return std::strtol(value, nullptr, 10);
++    });
++    return application && mode.Get() == 180u ? 180u : 0u;
 +}
 +
  // Maps an output-space rectangle inside the HWC display frame to buffer coordinates: the
  // inverse of sourceCrop -> bufferTransform (flips, then 90 degree rotation) -> displayFrame.
  Rect outputToBufferBounds(const Rect& r, const Rect& frame, const FloatRect& crop,
-@@ -593,6 +604,22 @@ void OutputLayer::writeOutputDependentGeometryStateToHWC(HWC2::Layer* hwcLayer,
-         }
+@@ -528,6 +544,21 @@ void OutputLayer::writeStateToHWC(bool includeGeometry, bool skipLayer, uint32_t
+                                                  skipLayer);
      }
  
-+    // The XRZ composer's per-layer mode command is opcode 0x800, the same command
-+    // setLayerClass sends. While an IME-flagged layer is visible it updates with
-+    // waveform 137. Sent with the layer geometry; the composer keeps it per layer.
-+    if (const auto mode = einkImeLayerMode(getLayerFE().getDebugName())) {
++    // Profile changes repaint without changing geometry. Send and clear the mode
++    // here so the composer never retains Regal after an application/profile switch.
++    if (const auto mode = einkLayerMode(getLayerFE().getDebugName(),
++                                       outputIndependentState->einkApplication);
++        mode && state.hwc->einkMode != mode) {
 +        if (auto error = hwcLayer->setLayerClass(*mode); error != hal::Error::NONE) {
 +            ALOGE("[%s] Failed to set E-Ink layer mode: %s (%d)", getLayerFE().getDebugName(),
 +                  to_string(error).c_str(), static_cast<int32_t>(error));
 +        } else {
-+            // Geometry is rewritten on every IME layout change: log only a new mode.
-+            static std::atomic<int64_t> logged{-1};
-+            if (logged.exchange(*mode) != *mode) {
-+                ALOGI("EinkLayerMode: [%s] mode=0x%x", getLayerFE().getDebugName(), *mode);
-+            }
++            const bool log = *mode != 0 || state.hwc->einkMode.has_value();
++            editState().hwc->einkMode = mode;
++            if (log) ALOGI("EinkLayerMode: [%s] mode=0x%x", getLayerFE().getDebugName(), *mode);
 +        }
 +    }
 +
-     ALOGV("Writing display frame [%d, %d, %d, %d]", displayFrame.left, displayFrame.top,
-           displayFrame.right, displayFrame.bottom);
+     writeOutputDependentPerFrameStateToHWC(hwcLayer.get());
+     writeOutputIndependentPerFrameStateToHWC(hwcLayer.get(), *outputIndependentState,
+                                              requestedCompositionType, skipLayer);
+diff --git a/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h b/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h
+index 6c6bd53..d26e051 100644
+--- a/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h
++++ b/services/surfaceflinger/CompositionEngine/include/compositionengine/LayerFECompositionState.h
+@@ -173,6 +173,9 @@ struct LayerFECompositionState {
  
+     GenericLayerMetadataMap metadata;
+ 
++    // Owner is an application UID (including secondary Android users).
++    bool einkApplication = false;
++
+     /*
+      * Per-frame content
+      */
+diff --git a/services/surfaceflinger/CompositionEngine/include/compositionengine/impl/OutputLayerCompositionState.h b/services/surfaceflinger/CompositionEngine/include/compositionengine/impl/OutputLayerCompositionState.h
+index 3dc115e..cdde8ed 100644
+--- a/services/surfaceflinger/CompositionEngine/include/compositionengine/impl/OutputLayerCompositionState.h
++++ b/services/surfaceflinger/CompositionEngine/include/compositionengine/impl/OutputLayerCompositionState.h
+@@ -160,6 +160,9 @@ struct OutputLayerCompositionState {
+         // True when this layer was skipped as part of SF-side layer caching.
+         bool layerSkipped = false;
+ 
++        // Last successfully delivered XRZ per-layer word; reset with the HWC layer.
++        std::optional<uint32_t> einkMode;
++
+         // lut information
+         std::shared_ptr<gui::DisplayLuts> luts;
+     };
+diff --git a/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp b/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp
+index 3196752..ba7e443 100644
+--- a/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp
++++ b/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp
+@@ -19,6 +19,8 @@
+ #include <PowerAdvisor/Workload.h>
+ #include <aidl/android/hardware/graphics/composer3/Composition.h>
+ #include <gui/LayerState.h>
++#include <cutils/multiuser.h>
++#include <private/android_filesystem_config.h>
+ 
+ #include "Layer.h"
+ #include "LayerSnapshot.h"
+@@ -127,6 +129,7 @@ LayerSnapshot::LayerSnapshot(const RequestedLayerState& state,
+     inputInfo.ownerUid = gui::Uid{state.ownerUid};
+     inputInfo.ownerPid = gui::Pid{state.ownerPid};
+     uid = state.ownerUid;
++    einkApplication = multiuser_get_app_id(state.ownerUid) >= AID_APP_START;
+     pid = state.ownerPid;
+     changes = RequestedLayerState::Changes::Created;
+     clientChanges = 0;
 -- 
 2.56.0
 

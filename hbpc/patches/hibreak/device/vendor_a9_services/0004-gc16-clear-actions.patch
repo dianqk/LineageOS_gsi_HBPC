@@ -138,7 +138,7 @@ index ed418f0..64d05a7 100644
 +                check(sf.transact(1113, data, reply, 0))
              } else {
                  val fields = command.split(' ').drop(1).map(String::toInt)
-                 check(fields.size == 8)
+                 check(fields.size == 10)
 @@ -76,7 +81,9 @@ class UnixSocketCommandRunner(private val context: Context) : CommandRunner {
      private fun deliver(cmds: Array<String>) {
          try {

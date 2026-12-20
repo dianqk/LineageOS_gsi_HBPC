@@ -6,8 +6,7 @@ How the GSI drives the XRZ composer's full-screen cleans on HiBreak Pro Color.
 
 Patches (feature `xrz-anti-ghosting`, category `device`):
 [`device/frameworks_base/0001-xrz-check-commit-pulse.patch`](patches/hibreak/device/frameworks_base/0001-xrz-check-commit-pulse.patch),
-[`device/system_sepolicy/0001-xrz-check-commit-property.patch`](patches/hibreak/device/system_sepolicy/0001-xrz-check-commit-property.patch),
-[`device/vendor_a9_services/0003-reading-scene-clean-frequency.patch`](patches/hibreak/device/vendor_a9_services/0003-reading-scene-clean-frequency.patch).
+[`device/system_sepolicy/0001-xrz-check-commit-property.patch`](patches/hibreak/device/system_sepolicy/0001-xrz-check-commit-property.patch).
 
 The vendor composer runs a full clean after *N* large updates (at least 40% of the
 screen, at least 800 ms apart), where *N* is the per-app "Ghost-clean interval"
@@ -21,8 +20,9 @@ each touch or button press; this GSI never did, so the interval had no effect.
 - SELinux: the property has its own type `hibreak_xrz_check_commit_prop`
   (system-restricted): `system_server` may set it, the vendor composer may read it.
   The broader `vendor_xrz_prop` is not widened.
-- The E-Ink app's Reading scene now sets a clean interval of 8 (other scenes 0).
-  Apps that had Reading selected before show "Custom" until Reading is chosen again.
+- All four stock presets set the clean interval to 0 (off). Explicit saved intervals
+  remain stored and show Custom until a preset is selected again. A nonzero interval
+  can still be selected with the per-app Ghost-clean interval slider.
 
 Check on the device:
 

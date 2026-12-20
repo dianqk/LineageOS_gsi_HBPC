@@ -14,8 +14,8 @@ content: `vendor.xrz.cur_fps` (the composer's average commit rate over windows o
 least 10 s) at or above `persist.vendor.xrz.fps_high` (default 50). Slower content, such
 as 24-30 fps video, is sent in continuous tone and the composer chooses its own low-rate
 Hyper waveform. Both properties are cached (re-read only when they change).
-Hyper never applies contrast, Text ink, Paper white or Dark ink. Other profiles are
-unchanged.
+Hyper never applies contrast, color enhancement, image brightness, Text ink, Paper white
+or Dark ink.
 
 ```sh
 adb logcat -s EinkRender            # "hyper dither off (cur_fps=30 fps_high=50)" / "on"
@@ -43,18 +43,51 @@ adb shell dumpsys display | grep -E 'renderFrameRate|mDefaultRefreshRate|fps='
 adb shell settings get system min_refresh_rate   # 120.0 in a Hyper app
 ```
 
-## Video scene
+## Stock app presets
 
-Patch: [`vendor_a9_services/0001-HiBreak-Pro-Color.patch`](patches/hibreak/vendor_a9_services/0001-HiBreak-Pro-Color.patch)
-(`ImageProfile.kt`).
+The panel and E-Ink settings list **Default, Magazine, Comic, Video** in that order.
+The waveform values and per-app preference keys are unchanged. Selecting a preset
+replaces that app's complete image and refresh profile. Existing explicit settings
+remain stored; profiles that differ from the presets show Custom. Apps without
+stored image settings use Default's contrast 20, brightness 20 and dither 3.
 
-The E-Ink app's Video scene follows the factory video preset: Fast (179) with auto-clean
-and anti-flicker, no GPU processing. The factory preset's contrast and brightness 20
-are its baseline for every app (our neutral 0), and it ignores colour enhancement in
-Fast. Hyper remains a manual waveform choice. Apps that had the old Video scene
-(Hyper) selected keep Hyper and show "Custom" until Video is chosen again.
+| Preset | Waveform | Contrast / color enhancement / image brightness | GPU / HWC dither | Auto-clean / anti-flicker |
+| --- | --- | --- | --- | --- |
+| Default | Normal (178) | 20 / 0 / 20 | 0 / 3 | on / on |
+| Magazine | HD256 (0x800000b1) | 25 / 50 / 20 | 1 / 4 | off / off |
+| Comic | Regal (180) | 30 / 60 / 20 | 0 / 0 | off / off |
+| Video | Fast (179) | 20 / 0 / 20 | 0 / 3 | on / on |
 
-Revert: restore the previous values in the patches above.
+Video skips the kernel's generic dither pass despite its HWC dither value of 3.
+
+All four presets disable scroll optimization and periodic full cleans. Both remain
+available as explicit per-app controls. Image brightness changes pixels, independently
+of the frontlight sliders. The runtime enhancement is 0 in Default and Video, even
+though the factory UI displays 30. Hyper remains a manual waveform choice.
+
+SurfaceFlinger generates a 64-cube color lookup table from the numeric contrast,
+saturation and brightness parameters, samples its 512x512 atlas with linear filtering,
+and interpolates adjacent blue slices. Magazine uses the factory 48x48 ordered
+threshold pattern. Both are generated mathematically without firmware image assets.
+The physical client target receives this processing; screenshots and virtual displays
+do not. Hyper retains its existing high-rate dither path.
+
+For raw Normal/Fast requests, HWC restoration support selects stock dither 3; the
+manual Color restoration control selects dither 6. Other explicit dither choices
+bypass that override. Regal is also sent as per-layer XRZ metadata for application
+UIDs, including secondary users. IME metadata takes precedence and profile switches
+clear stale Regal metadata even without a geometry change. The vendor composer and
+kernel still decide whether a particular dirty frame qualifies for Regal; a request
+alone does not guarantee a 64/128 update. The vendor's Magazine/Comic coalescing
+window and kernel temporal dithering remain in use.
+
+Cursor-blink suppression is requested for Magazine/Comic; input-method fullscreen
+suppression is requested globally. These are compatibility properties: this GSI has
+no verified framework consumers, so their UI effects are not guaranteed.
+
+To customize or revert, select another preset or change that app's image/refresh
+controls. Updating does not rewrite stored overrides; reselect a preset to adopt its
+current values. Device visual and waveform validation is required after installing.
 
 ## Foreground app detection
 
@@ -204,7 +237,8 @@ layer is visible, the composer updates the panel with waveform 137, a fast low-g
 waveform made for typing. The composer receives per-layer modes through command-buffer
 opcode `0x800` with one word, which is what the existing `setLayerClass` sends.
 SurfaceFlinger now sends the word for layers named `InputMethod` together with the
-layer geometry; the composer keeps it per layer. Other layers are unchanged. The exact
+per-frame state; the composer keeps it per layer. Application layers carry Regal
+when that profile is active, with the IME word taking precedence. The exact
 look of waveform 137 still needs on-device evaluation.
 
 ```sh
