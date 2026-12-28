@@ -3,6 +3,31 @@
 Changes of the HiBreak Pro Color port that you notice on the phone. Images are on
 [SourceForge](https://sourceforge.net/projects/lineageos-hibreakpro-color/).
 
+## v23.2-20261228
+
+Downloads: [https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261228/](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261228/)
+
+- GApps: [LineageOS-23.2-20261228-HBPC-GAPPS-EXT4-GSI.img.xz](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261228/LineageOS-23.2-20261228-HBPC-GAPPS-EXT4-GSI.img.xz/download)
+- Vanilla: [LineageOS-23.2-20261228-HBPC-VANILLA-EXT4-GSI.img.xz](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261228/LineageOS-23.2-20261228-HBPC-VANILLA-EXT4-GSI.img.xz/download)
+
+Changes since v23.2-20261206:
+
+- **Fast video anti-flicker:** the composer and E-Ink daemon can now write the kernel
+  `eink_debug` controls `anti_flicker`, `eink_animation` and `clean_a2`, and
+  auto-clean is mirrored to `clean_a2`. The nodes were previously read-only, so the
+  writes failed and fast-waveform video could flicker, show a white veil or moiré.
+  See [hbpc/EINK-DISPLAY.md](hbpc/EINK-DISPLAY.md).
+- **Reliable foreground app detection:** the E-Ink service resolves the per-app target
+  from `ActivityTaskManager` root tasks on the default display instead of the package
+  name in accessibility window-state events. App switches, recents, picture-in-picture
+  and split screen now follow the visible foreground app. See
+  [hbpc/EINK-DISPLAY.md](hbpc/EINK-DISPLAY.md).
+- **Stock-aligned E-Ink presets and rendering:** Default, Magazine, Comic and Video
+  presets; new color enhancement and image brightness controls; a stock-generated
+  color lookup table; Magazine 48×48 ordered dithering; per-layer Regal metadata with
+  IME precedence; and stock-aligned boot defaults. See
+  [hbpc/EINK-DISPLAY.md](hbpc/EINK-DISPLAY.md).
+
 ## v23.2-20261206
 
 Downloads: [https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261206/](https://sourceforge.net/projects/lineageos-hibreakpro-color/files/23.2/20261206/)
